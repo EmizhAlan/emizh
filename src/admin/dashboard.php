@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/_init.php';
 
 use Emizh\Classes\Auth;
+use Emizh\Classes\Csrf;
 use Emizh\Classes\Site;
 use Emizh\Classes\Version;
 
@@ -72,9 +73,10 @@ $pages = $site->pages(); // ['slug' => Page]
 
         <?php else: ?>
 
-            <table class="admin-table">
+            <table class="admin-table" id="admin-pages-table" data-csrf="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                 <thead>
                     <tr>
+                        <th class="admin-table-drag"></th>
                         <th>Заголовок</th>
                         <th>Адрес</th>
                         <th>Обновлена</th>
@@ -83,7 +85,15 @@ $pages = $site->pages(); // ['slug' => Page]
                 </thead>
                 <tbody>
                     <?php foreach ($pages as $slug => $page): ?>
-                        <tr>
+                        <tr data-slug="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
+                            <td class="admin-table-drag">
+                                <span class="admin-drag-handle"
+                                      draggable="true"
+                                      tabindex="0"
+                                      role="button"
+                                      aria-label="Перетащить страницу «<?= htmlspecialchars($page->title(), ENT_QUOTES, 'UTF-8') ?>»"
+                                      title="Перетащите, чтобы изменить порядок (Alt+↑ / Alt+↓)">⠿</span>
+                            </td>
                             <td>
                                 <strong><?= htmlspecialchars($page->title(), ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($slug === $site->homePage()): ?>
@@ -140,8 +150,7 @@ $pages = $site->pages(); // ['slug' => Page]
                                        data-confirm-title="Удалить страницу?"
                                        data-confirm-message="Страница «<?= htmlspecialchars($page->title(), ENT_QUOTES, 'UTF-8') ?>» (адрес /<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>) будет удалена навсегда. Действие нельзя отменить."
                                        <?= $isHome ? 'data-confirm-warning="Это главная страница сайта. После удаления главной станет другая страница (если они есть)."' : '' ?>
-                                       data-confirm-submit="Удалить навсегда">Удалить</a>
-                                    <!-- Добавь это рядом с кнопкой "Сделать главной" -->
+                                        data-confirm-submit="Удалить навсегда">Удалить</a>
                                     <form method="post" action="toggle_nav.php" class="admin-order-form">
                                         <?= csrfField() ?>
                                         <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
@@ -186,6 +195,7 @@ $pages = $site->pages(); // ['slug' => Page]
 </div>
 
 <script src="../assets/admin-ui.js"></script>
+<script src="../assets/admin-dnd.js"></script>
 
 </body>
 </html>

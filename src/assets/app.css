@@ -123,8 +123,83 @@ a:hover {
 /* ---------- Markdown ---------- */
 
 .markdown {
-    font-size: 16px;
     line-height: 1.7;
+    font-size: 1.05rem;
+}
+
+/* Предпросмотр черновика из панели управления */
+.preview-banner {
+    background: #fff7ed;
+    border-bottom: 1px solid #fdba74;
+    color: #7c2d12;
+    font-size: 0.88rem;
+}
+
+.preview-banner.is-saved {
+    background: #ecfdf5;
+    border-bottom-color: #6ee7b7;
+    color: #065f46;
+}
+
+.preview-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.preview-banner-badge {
+    background: #ea580c;
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.preview-banner.is-saved .preview-banner-badge {
+    background: #059669;
+}
+
+.preview-banner-status {
+    margin-left: auto;
+    color: #9a3412;
+    font-variant-numeric: tabular-nums;
+}
+
+.preview-banner.is-saved .preview-banner-status {
+    color: #047857;
+}
+
+.preview-empty {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+@keyframes preview-flash {
+    from { background: rgba(251, 191, 36, 0.28); }
+    to   { background: transparent; }
+}
+
+.preview-live-flash {
+    animation: preview-flash 0.9s ease-out;
+}
+
+@media (max-width: 640px) {
+    .preview-banner-inner {
+        gap: 6px;
+    }
+
+    .preview-banner-note {
+        display: none;
+    }
+
+    .preview-banner-status {
+        margin-left: 0;
+    }
 }
 
 .markdown p {

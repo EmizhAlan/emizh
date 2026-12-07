@@ -69,7 +69,7 @@ $site = Site::load();
             </div>
         </div>
 
-        <form method="post" action="save.php" class="admin-editor-form" id="editor-form">
+        <form method="post" action="save.php" class="admin-editor-form" id="editor-form" data-preview-key="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
             <?= csrfField() ?>
             <input type="hidden" name="original_slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -107,10 +107,13 @@ $site = Site::load();
 
             <!-- Предпросмотр под редактором -->
             <div class="admin-editor-preview-section">
-                <div class="admin-editor-preview-header">
-                    <span>Предпросмотр</span>
-                    <a href="../?page=<?= urlencode($slug) ?>" target="_blank" class="admin-btn admin-btn-small admin-btn-secondary">Посмотреть на сайте ↗</a>
+            <div class="admin-editor-preview-header">
+                <span>Предпросмотр</span>
+                <div style="display:flex;gap:6px;">
+                    <a href="../?page=<?= urlencode($slug) ?>" target="_blank" class="admin-btn admin-btn-small admin-btn-secondary">Посмотреть на сайте</a>
+                    <a href="preview_page.php?key=<?= urlencode($slug) ?>" class="admin-btn admin-btn-small admin-btn-secondary" data-preview-open>Предпросмотр в новой вкладке ↗</a>
                 </div>
+            </div>
                 <div class="admin-editor-preview-body markdown" id="editor-preview"></div>
             </div>
 
@@ -127,6 +130,7 @@ $site = Site::load();
 
 </div>
 
+<script src="../assets/preview-live.js"></script>
 <script src="../assets/admin-editor.js"></script>
 <script src="../assets/admin-slug.js"></script>
 <script src="../assets/admin-ui.js"></script>

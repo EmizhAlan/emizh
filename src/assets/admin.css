@@ -645,6 +645,64 @@
     }
 }
 
+/* ---------- Drag & Drop сортировка страниц ---------- */
+
+.admin-table th.admin-table-drag,
+.admin-table td.admin-table-drag {
+    width: 28px;
+    padding-left: 16px;
+    padding-right: 0;
+}
+
+.admin-table-drag {
+    text-align: center;
+}
+
+.admin-drag-handle {
+    display: inline-block;
+    cursor: grab;
+    color: #c4c4c4;
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 6px 4px 0;
+    user-select: none;
+    border-radius: 4px;
+    transition: color 120ms ease, background 120ms ease;
+}
+
+.admin-drag-handle:hover {
+    color: #666;
+    background: #f0f0f0;
+}
+
+.admin-drag-handle:active {
+    cursor: grabbing;
+}
+
+.admin-drag-handle:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 1px;
+    color: #3b82f6;
+}
+
+.admin-row-dragging {
+    opacity: 0.4;
+    background: #f0f6ff;
+}
+
+.admin-row-drop-above td {
+    box-shadow: inset 0 2px 0 #3b82f6;
+}
+
+.admin-row-drop-below td {
+    box-shadow: inset 0 -2px 0 #3b82f6;
+}
+
+.admin-dnd-saving tr[data-slug] {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
 /* ---------- Пустые состояния ---------- */
 
 .admin-empty {
