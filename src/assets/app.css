@@ -188,6 +188,60 @@ a:hover {
     animation: preview-flash 0.9s ease-out;
 }
 
+/* Предупреждения о битых ссылках в предпросмотре */
+.preview-warnings {
+    border: 1px solid #fdba74;
+    border-left-width: 4px;
+    background: #fff7ed;
+    color: #7c2d12;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin: 0 0 20px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.preview-warnings-title {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.preview-warnings-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.preview-warnings-list li {
+    margin: 4px 0;
+}
+
+.preview-warnings-line {
+    display: inline-block;
+    min-width: 54px;
+    color: #9a3412;
+    font-variant-numeric: tabular-nums;
+}
+
+.preview-warnings code {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    word-break: break-all;
+}
+
+[data-theme="dark"] .preview-warnings {
+    background: #2b1a0c;
+    border-color: #9a3412;
+    color: #fdba74;
+}
+
+[data-theme="dark"] .preview-warnings code {
+    background: #3a2410;
+    color: #fdba74;
+}
+
 @media (max-width: 640px) {
     .preview-banner-inner {
         gap: 6px;

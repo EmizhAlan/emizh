@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/_init.php';
 
 use Emizh\Classes\Auth;
+use Emizh\Classes\LinkChecker;
+use Emizh\Classes\Page;
 use Emizh\Classes\Site;
 use Emizh\Classes\Markdown;
 
@@ -65,6 +67,8 @@ if ($draft !== null) {
 }
 
 $markdown    = new Markdown();
+$checker     = new LinkChecker();
+$issues      = $checker->check($content, array_keys(Page::loadAll()));
 $siteTitle   = $site->title();
 $theme       = $site->theme();
 $accentColor = $site->accentColor();
@@ -133,6 +137,7 @@ $initialStatus = $updated > 0
             <h1 class="page-title" id="preview-title"><?= previewE($title !== '' ? $title : 'Без названия') ?></h1>
             <div class="markdown" id="preview-content">
                 <?php if ($hasContent): ?>
+                    <?= LinkChecker::toHtml($issues) ?>
                     <?= $markdown->render($content) ?>
                 <?php else: ?>
                     <p class="preview-empty">Черновик не найден. Вернитесь в редактор и начните печатать — эта страница обновится автоматически.</p>
