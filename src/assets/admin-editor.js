@@ -97,6 +97,47 @@
     }
 
 
+    // === 2.4. Счётчик слов и символов ===
+    const counter = document.getElementById("editor-counter");
+    let counterTimer = null;
+
+    function countWords(text) {
+        const matches = text.match(/\S+/gu);
+        return matches ? matches.length : 0;
+    }
+
+    function updateCounter() {
+        if (!counter) {
+            return;
+        }
+
+        const value = textarea.value;
+        const words = countWords(value);
+        const chars = Array.from(value).length;
+        const charsNoSpaces = Array.from(value.replace(/\s/g, "")).length;
+
+        counter.textContent = "Слов: " + words
+            + " · Символов: " + chars
+            + " · Без пробелов: " + charsNoSpaces;
+    }
+
+    function scheduleCounterUpdate() {
+        if (counterTimer !== null) {
+            clearTimeout(counterTimer);
+        }
+        counterTimer = setTimeout(function () {
+            counterTimer = null;
+            updateCounter();
+        }, 150);
+    }
+
+    if (counter) {
+        textarea.addEventListener("input", scheduleCounterUpdate);
+        updateCounter();
+    }
+
+
+
     // === 2.5. Живая синхронизация с вкладкой предпросмотра ===
     // Ключ черновика задаётся на форме: слаг страницы или "new".
     const previewKey = form ? (form.getAttribute("data-preview-key") || "") : "";

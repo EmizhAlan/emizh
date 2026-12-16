@@ -94,6 +94,7 @@ $site = Site::load();
                     <span>Содержание (markdown)</span>
                     <textarea name="content" id="editor-content" required spellcheck="false"><?= htmlspecialchars($page->content(), ENT_QUOTES, 'UTF-8') ?></textarea>
                 </label>
+                <div class="admin-editor-counter" id="editor-counter"></div>
                 
                 <!-- Кнопка загрузки картинки -->
                 <div class="admin-upload-zone">

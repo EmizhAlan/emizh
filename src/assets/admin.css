@@ -522,6 +522,15 @@
     background: #fafafa;
 }
 
+/* Счётчик слов и символов под редактором */
+.admin-editor-counter {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #888;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
 .admin-editor-preview-header {
     background: #f4f4f4;
     padding: 12px 16px;

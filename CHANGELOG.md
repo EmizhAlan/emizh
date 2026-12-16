@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [0.4.9] — 2026-12-18
+
+### Добавлено
+- **Счётчик слов и символов.** Под полем содержания показывается строка «Слов: N · Символов: M · Без пробелов: K». Пересчитывается через 150 мс после последнего нажатия клавиши, поэтому не тормозит на больших текстах.
+- **Учёт Unicode.** Символы считаются по кодовым точкам (`Array.from`), поэтому эмодзи и суррогатные пары не задваиваются. Слова — по непустым последовательностям без пробелов (`\S+`).
+- **Работает в обеих формах.** Счётчик есть в `edit.php` и `new.php`, обновляется и при восстановлении черновика из `localStorage`.
+
+### Изменено
+- **`admin-editor.js`**: добавлены функции `countWords()`, `updateCounter()`, `scheduleCounterUpdate()`.
+- **`admin.css`**: стили `.admin-editor-counter`.
+
 ## [0.4.8] — 2026-12-16
 
 ### Добавлено
@@ -170,7 +181,8 @@
 ### Добавлено
 - Первый рабочий каркас
 
-[Unreleased]: https://github.com/EmizhAlan/emizh/compare/v0.4.8...HEAD
+[Unreleased]: https://github.com/EmizhAlan/emizh/compare/v0.4.9...HEAD
+[0.4.9]: https://github.com/EmizhAlan/emizh/releases/tag/v0.4.9
 [0.4.8]: https://github.com/EmizhAlan/emizh/releases/tag/v0.4.8
 [0.4.7]: https://github.com/EmizhAlan/emizh/releases/tag/v0.4.7
 [0.4.6]: https://github.com/EmizhAlan/emizh/releases/tag/v0.4.6

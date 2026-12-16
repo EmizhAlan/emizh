@@ -93,6 +93,7 @@ $site = Site::load();
                             placeholder="# Заголовок&#10;&#10;Текст страницы..."
                         ></textarea>
                     </label>
+                    <div class="admin-editor-counter" id="editor-counter"></div>
                 </div>
                 <div class="admin-editor-pane admin-editor-preview">
                     <div class="admin-editor-preview-header">
