@@ -557,8 +557,62 @@
     display: flex;
     gap: 12px;
     justify-content: flex-end;
+    align-items: center;
     padding-top: 20px;
     border-top: 1px solid #eee;
+}
+
+/* Индикатор автосохранения черновика */
+.admin-editor-draft-status {
+    margin-right: auto;
+    font-size: 12px;
+    color: #888;
+}
+
+.admin-editor-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #888;
+}
+
+.admin-editor-shortcut kbd {
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 5px;
+    border: 1px solid #ddd;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #fafafa;
+    color: #666;
+}
+
+/* Баннер восстановления черновика из localStorage */
+.admin-draft-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border: 1px solid #fcd9a8;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    background: #fffaf0;
+    color: #7c4a03;
+    font-size: 13px;
+}
+
+.admin-draft-banner-text {
+    flex: 1 1 auto;
+}
+
+.admin-draft-banner-actions {
+    display: flex;
+    gap: 8px;
 }
 
 /* Адаптивность (на мобильных) */
@@ -771,6 +825,24 @@
 
     .admin-editor-actions .admin-btn {
         width: 100%;
+    }
+
+    .admin-editor-draft-status {
+        margin-right: 0;
+        text-align: center;
+    }
+
+    .admin-editor-shortcut {
+        display: none;
+    }
+
+    .admin-draft-banner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-draft-banner-actions {
+        justify-content: flex-end;
     }
 
     .admin-modal {

@@ -221,6 +221,230 @@
     }
 
 
+    // === 2.6. Горячая клавиша Ctrl+S / Cmd+S ===
+    let submitting = false;
+
+    if (form) {
+        form.addEventListener("submit", function () {
+            submitting = true;
+        });
+
+        document.addEventListener("keydown", function (event) {
+            const isSaveShortcut = (event.ctrlKey || event.metaKey)
+                && !event.altKey
+                && !event.shiftKey
+                && (event.key === "s" || event.key === "S" || event.code === "KeyS");
+
+            if (!isSaveShortcut) {
+                return;
+            }
+
+            // Иначе браузер откроет своё окно «Сохранить страницу»
+            event.preventDefault();
+
+            if (submitting) {
+                return;
+            }
+
+            // Показываем встроенные подсказки браузера о пустых полях
+            if (typeof form.reportValidity === "function" && !form.reportValidity()) {
+                return;
+            }
+
+            if (typeof form.requestSubmit === "function") {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    }
+
+
+    // === 2.7. Автосохранение черновика в localStorage ===
+    const DRAFT_PREFIX = "emizh-editor-draft:";
+    const DRAFT_INTERVAL = 30000; // раз в 30 секунд
+    const draftStatus = document.getElementById("editor-draft-status");
+
+    function draftStorageAvailable() {
+        try {
+            const probe = "__emizh_probe__";
+            window.localStorage.setItem(probe, probe);
+            window.localStorage.removeItem(probe);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    const draftsEnabled = !!previewKey && draftStorageAvailable();
+    let lastDraftSnapshot = "";
+
+    function currentDraftSnapshot() {
+        return JSON.stringify({
+            title: titleInput ? titleInput.value : "",
+            content: textarea.value,
+        });
+    }
+
+    function pad2(value) {
+        return value < 10 ? "0" + value : String(value);
+    }
+
+    function formatDraftTime(timestamp) {
+        const date = new Date(timestamp);
+        return pad2(date.getHours()) + ":" + pad2(date.getMinutes());
+    }
+
+    function setDraftStatus(text) {
+        if (draftStatus) {
+            draftStatus.textContent = text;
+        }
+    }
+
+    function readDraft() {
+        if (!draftsEnabled) {
+            return null;
+        }
+        try {
+            const raw = window.localStorage.getItem(DRAFT_PREFIX + previewKey);
+            if (!raw) {
+                return null;
+            }
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" ? parsed : null;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function removeDraft() {
+        if (!draftsEnabled) {
+            return;
+        }
+        try {
+            window.localStorage.removeItem(DRAFT_PREFIX + previewKey);
+        } catch (err) {
+            /* хранилище недоступно — молча пропускаем */
+        }
+        lastDraftSnapshot = "";
+    }
+
+    function saveDraftToStorage() {
+        if (!draftsEnabled) {
+            return false;
+        }
+
+        const snapshot = currentDraftSnapshot();
+        if (snapshot === lastDraftSnapshot) {
+            return false;
+        }
+
+        try {
+            window.localStorage.setItem(DRAFT_PREFIX + previewKey, JSON.stringify({
+                title: titleInput ? titleInput.value : "",
+                content: textarea.value,
+                savedAt: Date.now(),
+            }));
+            lastDraftSnapshot = snapshot;
+            setDraftStatus("Черновик сохранён в " + formatDraftTime(Date.now()));
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function showDraftBanner(draft) {
+        if (!form) {
+            return;
+        }
+
+        const banner = document.createElement("div");
+        banner.className = "admin-draft-banner";
+        banner.setAttribute("role", "status");
+
+        const text = document.createElement("div");
+        text.className = "admin-draft-banner-text";
+        text.textContent = "Найден несохранённый черновик от " + formatDraftTime(draft.savedAt) + ".";
+
+        const actions = document.createElement("div");
+        actions.className = "admin-draft-banner-actions";
+
+        const restoreBtn = document.createElement("button");
+        restoreBtn.type = "button";
+        restoreBtn.className = "admin-btn admin-btn-small";
+        restoreBtn.textContent = "Восстановить";
+
+        const discardBtn = document.createElement("button");
+        discardBtn.type = "button";
+        discardBtn.className = "admin-btn admin-btn-small admin-btn-secondary";
+        discardBtn.textContent = "Удалить";
+
+        actions.appendChild(restoreBtn);
+        actions.appendChild(discardBtn);
+        banner.appendChild(text);
+        banner.appendChild(actions);
+
+        restoreBtn.addEventListener("click", function () {
+            if (titleInput && typeof draft.title === "string") {
+                titleInput.value = draft.title;
+                titleInput.dispatchEvent(new Event("input"));
+            }
+            if (typeof draft.content === "string") {
+                textarea.value = draft.content;
+                textarea.dispatchEvent(new Event("input"));
+            }
+            banner.remove();
+            lastDraftSnapshot = "";
+            setDraftStatus("Черновик восстановлен");
+        });
+
+        discardBtn.addEventListener("click", function () {
+            removeDraft();
+            banner.remove();
+            setDraftStatus("");
+        });
+
+        form.insertBefore(banner, form.firstChild);
+    }
+
+    function initLocalDraft() {
+        if (!draftsEnabled) {
+            return;
+        }
+
+        const initialSnapshot = currentDraftSnapshot();
+        const draft = readDraft();
+
+        if (draft) {
+            const draftSnapshot = JSON.stringify({
+                title: typeof draft.title === "string" ? draft.title : "",
+                content: typeof draft.content === "string" ? draft.content : "",
+            });
+
+            if (draftSnapshot === initialSnapshot) {
+                // Черновик совпадает с тем, что уже открыто, — восстанавливать нечего
+                removeDraft();
+            } else {
+                showDraftBanner(draft);
+            }
+        }
+
+        lastDraftSnapshot = initialSnapshot;
+
+        window.setInterval(saveDraftToStorage, DRAFT_INTERVAL);
+
+        // Досохраняем при уходе со страницы или сворачивании вкладки
+        window.addEventListener("pagehide", saveDraftToStorage);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "hidden") {
+                saveDraftToStorage();
+            }
+        });
+    }
+
+    initLocalDraft();
+
+
     // === 3. Логика загрузки изображений ===
     const uploadInput = document.getElementById("image-upload");
     const uploadStatus = document.getElementById("upload-status");

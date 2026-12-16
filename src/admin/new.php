@@ -104,7 +104,9 @@ $site = Site::load();
             </div>
 
             <div class="admin-editor-actions">
-                <button type="submit" class="admin-btn">Создать страницу</button>
+                <span class="admin-editor-draft-status" id="editor-draft-status" aria-live="polite"></span>
+                <span class="admin-editor-shortcut" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>S</kbd></span>
+                <button type="submit" class="admin-btn" title="Создать страницу (Ctrl+S)">Создать страницу</button>
                 <a href="dashboard.php" class="admin-btn admin-btn-secondary">Отмена</a>
             </div>
         </form>
