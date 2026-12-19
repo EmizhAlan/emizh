@@ -49,7 +49,7 @@ $site = Site::load();
             </div>
         </div>
 
-        <form method="post" action="create.php" class="admin-editor-form" id="editor-form" data-preview-key="new">
+        <form method="post" action="create.php" class="admin-editor-form" id="editor-form">
             <?= csrfField() ?>
             <input type="hidden" name="show_in_nav" value="1">
 
@@ -95,9 +95,8 @@ $site = Site::load();
                     </label>
                 </div>
                 <div class="admin-editor-pane admin-editor-preview">
-                    <div class="admin-editor-preview-header">
+                    <div class="admin-label">
                         <span>Предпросмотр</span>
-                        <a href="preview_page.php?key=new" class="admin-btn admin-btn-small admin-btn-secondary" data-preview-open>В новой вкладке ↗</a>
                     </div>
                     <div class="admin-editor-preview-body markdown" id="editor-preview"></div>
                 </div>
@@ -116,7 +115,6 @@ $site = Site::load();
 
 </div>
 
-<script src="../assets/preview-live.js"></script>
 <script src="../assets/admin-editor.js"></script>
 <script src="../assets/admin-slug.js"></script>
 <script src="../assets/admin-ui.js"></script>
