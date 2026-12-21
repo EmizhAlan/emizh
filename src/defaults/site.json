@@ -6,5 +6,8 @@
   "description": "Персональный сайт на emizh",
   "author": "",
   "homePage": "home",
-  "pageOrder": ["home", "about"]
+  "pageOrder": ["home", "about"],
+  "logo": "",
+  "favicon": "",
+  "showLogoInHeader": true
 }

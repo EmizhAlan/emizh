@@ -48,10 +48,9 @@ $fullTitle   = $page && $requestedSlug !== '' ? $pageTitle . ' — ' . $siteTitl
 $description = $site->description();
 $theme       = $site->theme();
 $accentColor = $site->accentColor();
-$font        = $site->font();
 
 ?><!DOCTYPE html>
-<html lang="ru" data-theme="<?= e($theme) ?>">
+<html lang="ru" data-theme="<?= e($theme) ?>" style="--accent: <?= e($accentColor) ?>; --accent-hover: <?= e($site->accentHoverColor()) ?>; --accent-soft: <?= e($site->accentSoftColor()) ?>; --accent-contrast: <?= e($site->accentOnColor()) ?>; --font: <?= e($site->fontStack()) ?>;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -69,12 +68,6 @@ $font        = $site->font();
         <meta name="author" content="<?= e($site->author()) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="assets/app.css">
-    <style>
-        :root {
-            --accent: <?= e($accentColor) ?>;
-            --font: <?= e($font) ?>, system-ui, -apple-system, sans-serif;
-        }
-    </style>
 </head>
 <body>
 

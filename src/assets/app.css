@@ -1,22 +1,69 @@
 /* ---------- Базовые переменные ---------- */
 
+/*
+ * Все цвета читательской части собраны здесь.
+ * Тема, акцент и шрифт переопределяются из data/site.json
+ * в inline-style тега <html> на странице (см. index.php, preview_page.php).
+ */
 :root {
+    color-scheme: light;
+
     --bg: #ffffff;
     --bg-soft: #f8f9fa;
     --text: #1f2328;
     --text-muted: #57606a;
     --border: #e1e4e8;
+
     --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --accent-contrast: #ffffff;
+    --badge-text: #ffffff;
+
     --radius: 6px;
     --max-width: 760px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* Предупреждения и статусы (предпросмотр, черновики) */
+    --warning-bg: #fff7ed;
+    --warning-border: #fdba74;
+    --warning-text: #7c2d12;
+    --warning-strong: #9a3412;
+    --warning-badge: #ea580c;
+    --warning-code-bg: #ffedd5;
+
+    --success-bg: #ecfdf5;
+    --success-border: #6ee7b7;
+    --success-text: #065f46;
+    --success-strong: #047857;
+    --success-badge: #059669;
+
+    --flash-bg: rgba(251, 191, 36, 0.28);
 }
 
 [data-theme="dark"] {
+    color-scheme: dark;
+
     --bg: #0d1117;
     --bg-soft: #161b22;
     --text: #e6edf3;
     --text-muted: #8b949e;
     --border: #30363d;
+
+    --warning-bg: #2b1a0c;
+    --warning-border: #9a3412;
+    --warning-text: #fdba74;
+    --warning-strong: #fdba74;
+    --warning-badge: #ea580c;
+    --warning-code-bg: #3a2410;
+
+    --success-bg: #0b2a1e;
+    --success-border: #065f46;
+    --success-text: #a7f3d0;
+    --success-strong: #6ee7b7;
+    --success-badge: #059669;
+
+    --flash-bg: rgba(251, 191, 36, 0.18);
 }
 
 /* ---------- Общее ---------- */
@@ -46,6 +93,7 @@ a {
 }
 
 a:hover {
+    color: var(--accent-hover);
     text-decoration: underline;
 }
 
@@ -75,29 +123,33 @@ a:hover {
 }
 
 .site-title:hover {
-    color: var(--accent);
+    color: var(--accent-hover);
     text-decoration: none;
 }
 
 .site-nav {
     display: flex;
-    gap: 20px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .nav-link {
     color: var(--text-muted);
     font-size: 15px;
-    transition: color 0.15s;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    transition: color 0.15s, background 0.15s;
 }
 
 .nav-link:hover {
-    color: var(--accent);
+    color: var(--accent-hover);
+    background: var(--accent-soft);
     text-decoration: none;
 }
 
 .nav-link.is-active {
-    color: var(--accent);
+    color: var(--accent-hover);
+    background: var(--accent-soft);
     font-weight: 500;
 }
 
@@ -129,16 +181,16 @@ a:hover {
 
 /* Предпросмотр черновика из панели управления */
 .preview-banner {
-    background: #fff7ed;
-    border-bottom: 1px solid #fdba74;
-    color: #7c2d12;
+    background: var(--warning-bg);
+    border-bottom: 1px solid var(--warning-border);
+    color: var(--warning-text);
     font-size: 0.88rem;
 }
 
 .preview-banner.is-saved {
-    background: #ecfdf5;
-    border-bottom-color: #6ee7b7;
-    color: #065f46;
+    background: var(--success-bg);
+    border-bottom-color: var(--success-border);
+    color: var(--success-text);
 }
 
 .preview-banner-inner {
@@ -151,8 +203,8 @@ a:hover {
 }
 
 .preview-banner-badge {
-    background: #ea580c;
-    color: #fff;
+    background: var(--warning-badge);
+    color: var(--badge-text);
     border-radius: 999px;
     padding: 2px 10px;
     font-size: 0.78rem;
@@ -161,17 +213,17 @@ a:hover {
 }
 
 .preview-banner.is-saved .preview-banner-badge {
-    background: #059669;
+    background: var(--success-badge);
 }
 
 .preview-banner-status {
     margin-left: auto;
-    color: #9a3412;
+    color: var(--warning-strong);
     font-variant-numeric: tabular-nums;
 }
 
 .preview-banner.is-saved .preview-banner-status {
-    color: #047857;
+    color: var(--success-strong);
 }
 
 .preview-empty {
@@ -180,7 +232,7 @@ a:hover {
 }
 
 @keyframes preview-flash {
-    from { background: rgba(251, 191, 36, 0.28); }
+    from { background: var(--flash-bg); }
     to   { background: transparent; }
 }
 
@@ -190,10 +242,10 @@ a:hover {
 
 /* Предупреждения о битых ссылках в предпросмотре */
 .preview-warnings {
-    border: 1px solid #fdba74;
+    border: 1px solid var(--warning-border);
     border-left-width: 4px;
-    background: #fff7ed;
-    color: #7c2d12;
+    background: var(--warning-bg);
+    color: var(--warning-text);
     border-radius: var(--radius);
     padding: 12px 16px;
     margin: 0 0 20px;
@@ -218,28 +270,17 @@ a:hover {
 .preview-warnings-line {
     display: inline-block;
     min-width: 54px;
-    color: #9a3412;
+    color: var(--warning-strong);
     font-variant-numeric: tabular-nums;
 }
 
 .preview-warnings code {
-    background: #ffedd5;
-    color: #9a3412;
+    background: var(--warning-code-bg);
+    color: var(--warning-strong);
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 0.85em;
     word-break: break-all;
-}
-
-[data-theme="dark"] .preview-warnings {
-    background: #2b1a0c;
-    border-color: #9a3412;
-    color: #fdba74;
-}
-
-[data-theme="dark"] .preview-warnings code {
-    background: #3a2410;
-    color: #fdba74;
 }
 
 @media (max-width: 640px) {
@@ -313,7 +354,8 @@ a:hover {
 }
 
 .markdown a:hover {
-    border-bottom-color: var(--accent);
+    color: var(--accent-hover);
+    border-bottom-color: var(--accent-hover);
 }
 
 .markdown ul,

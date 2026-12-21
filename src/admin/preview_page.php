@@ -72,7 +72,6 @@ $issues      = $checker->check($content, array_keys(Page::loadAll()));
 $siteTitle   = $site->title();
 $theme       = $site->theme();
 $accentColor = $site->accentColor();
-$font        = $site->font();
 $fullTitle   = $title !== '' ? $title . ' — ' . $siteTitle : $siteTitle;
 
 $initialStatus = $updated > 0
@@ -80,7 +79,7 @@ $initialStatus = $updated > 0
     : 'Ожидание правок…';
 
 ?><!DOCTYPE html>
-<html lang="ru" data-theme="<?= previewE($theme) ?>">
+<html lang="ru" data-theme="<?= previewE($theme) ?>" style="--accent: <?= previewE($accentColor) ?>; --accent-hover: <?= previewE($site->accentHoverColor()) ?>; --accent-soft: <?= previewE($site->accentSoftColor()) ?>; --accent-contrast: <?= previewE($site->accentOnColor()) ?>; --font: <?= previewE($site->fontStack()) ?>;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -92,12 +91,6 @@ $initialStatus = $updated > 0
         <link rel="icon" href="../media.php?file=<?= urlencode(basename($site->logo())) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="../assets/app.css">
-    <style>
-        :root {
-            --accent: <?= previewE($accentColor) ?>;
-            --font: <?= previewE($font) ?>, system-ui, -apple-system, sans-serif;
-        }
-    </style>
 </head>
 <body class="is-preview" data-preview-key="<?= previewE($key) ?>">
 

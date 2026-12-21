@@ -888,6 +888,9 @@
     padding: 20px;
     border-radius: 6px;
 }
+.admin-settings-block + .admin-settings-block {
+    margin-top: 20px;
+}
 .admin-settings-block h3 {
     font-size: 16px;
     margin-top: 0;
@@ -895,4 +898,210 @@
     color: #333;
     border-bottom: 1px solid #e5e5e5;
     padding-bottom: 8px;
+}
+
+/* ---------- Настройки сайта: поля и предпросмотр ---------- */
+
+.admin-label textarea,
+.admin-label select {
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-family: inherit;
+    background: #fff;
+    color: #1a1a1a;
+    transition: border-color 0.15s;
+    width: 100%;
+}
+
+.admin-label textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.admin-label textarea:focus,
+.admin-label select:focus {
+    outline: none;
+    border-color: var(--accent, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.admin-settings-hint {
+    font-size: 13px;
+    color: #666;
+    margin: 0 0 12px;
+    line-height: 1.45;
+}
+
+.admin-settings-color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-settings-color-row input[type="color"] {
+    width: 44px;
+    height: 38px;
+    padding: 2px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.admin-settings-color-row input[type="text"] {
+    flex: 1;
+    font-family: Consolas, "Courier New", monospace;
+    text-transform: lowercase;
+}
+
+.admin-settings-thumb {
+    margin-bottom: 12px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.admin-settings-thumb img {
+    max-height: 40px;
+    display: block;
+}
+
+.admin-settings-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.admin-settings-file {
+    font-size: 13px;
+    width: 100%;
+}
+
+.admin-settings-actions {
+    margin-top: 24px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+    text-align: right;
+}
+
+/* Карточка-превью оформления в настройках */
+.settings-preview {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.settings-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-preview-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.settings-preview-nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.settings-preview-link {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 3px 7px;
+    border-radius: var(--radius);
+}
+
+.settings-preview-link.is-active {
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+    font-weight: 500;
+}
+
+.settings-preview-body {
+    padding: 16px;
+}
+
+.settings-preview-body h1 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    color: var(--text);
+}
+
+.settings-preview-body p {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+.settings-preview-body a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.settings-preview-body a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.settings-preview-body code {
+    font-family: Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+}
+
+.settings-preview-body blockquote {
+    margin: 0 0 10px;
+    padding: 2px 0 2px 14px;
+    border-left: 3px solid var(--border);
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 14px;
+}
+
+.settings-preview-button {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: none;
+    border-radius: var(--radius);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.settings-preview-button:hover {
+    background: var(--accent-hover);
+}
+
+.settings-preview-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    min-height: 16px;
 }

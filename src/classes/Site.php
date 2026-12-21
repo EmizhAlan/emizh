@@ -14,7 +14,30 @@ use Throwable;
  */
 final class Site
 {
-    private const THEMES = ['light', 'dark'];
+    /** Доступные темы оформления: ключ => подпись для интерфейса. */
+    private const THEMES = [
+        'light' => 'Светлая',
+        'dark'  => 'Тёмная',
+    ];
+
+    /** Пресеты шрифтов: ключ => подпись для интерфейса. */
+    private const FONTS = [
+        'system-ui' => 'Системный',
+        'sans'      => 'Гротеск (Arial)',
+        'serif'     => 'С серифами (Georgia)',
+        'mono'      => 'Моноширинный',
+    ];
+
+    /** CSS-стеки шрифтов для каждого пресета. */
+    private const FONT_STACKS = [
+        'system-ui' => 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        'sans'      => 'Helvetica, Arial, "Segoe UI", Roboto, sans-serif',
+        'serif'     => 'Georgia, "Times New Roman", "PT Serif", serif',
+        'mono'      => '"SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace',
+    ];
+
+    /** Акцентный цвет по умолчанию. */
+    private const DEFAULT_ACCENT = '#3b82f6';
 
     private string $title;
     private string $accentColor;
@@ -31,7 +54,7 @@ final class Site
 
     public function __construct(
         string $title = 'Мой сайт',
-        string $accentColor = '#3b82f6',
+        string $accentColor = self::DEFAULT_ACCENT,
         string $font = 'system-ui',
         string $theme = 'light',
         string $description = '',
@@ -42,9 +65,9 @@ final class Site
         string $favicon = '',
         bool $showLogoInHeader = true
     ) {
-        $this->title = $title;
+        $this->title = trim($title) !== '' ? trim($title) : 'Мой сайт';
         $this->accentColor = self::normalizeColor($accentColor);
-        $this->font = $font;
+        $this->font = self::normalizeFont($font);
         $this->theme = self::normalizeTheme($theme);
         $this->description = $description;
         $this->author = $author;
@@ -73,7 +96,7 @@ final class Site
 
         return new self(
             (string) ($data['title'] ?? 'Мой сайт'),
-            (string) ($data['accentColor'] ?? '#3b82f6'),
+            (string) ($data['accentColor'] ?? self::DEFAULT_ACCENT),
             (string) ($data['font'] ?? 'system-ui'),
             (string) ($data['theme'] ?? 'light'),
             (string) ($data['description'] ?? ''),
@@ -149,11 +172,92 @@ final class Site
 
     public function showLogoInHeader(): bool { return $this->showLogoInHeader; }
 
+    // ---------- Пресеты и производные значения ----------
+
+    /**
+     * Доступные темы оформления: ключ => подпись.
+     * @return array<string, string>
+     */
+    public static function themes(): array
+    {
+        return self::THEMES;
+    }
+
+    /**
+     * Пресеты шрифтов: ключ => подпись.
+     * @return array<string, string>
+     */
+    public static function fonts(): array
+    {
+        return self::FONTS;
+    }
+
+    /**
+     * Готовый CSS-стек шрифта для подключения в font-family.
+     *
+     * Если в настройках хранится ключ пресета — возвращается его стек.
+     * Иначе (старые данные или произвольное значение) значение используется
+     * как есть с системным fallback.
+     */
+    public function fontStack(): string
+    {
+        return self::fontStackFor($this->font);
+    }
+
+    /**
+     * CSS-стек для произвольного ключа/значения шрифта.
+     */
+    public static function fontStackFor(string $font): string
+    {
+        if (isset(self::FONT_STACKS[$font])) {
+            return self::FONT_STACKS[$font];
+        }
+
+        return $font !== ''
+            ? $font . ', system-ui, -apple-system, sans-serif'
+            : self::FONT_STACKS['system-ui'];
+    }
+
+    /**
+     * Проверяет, является ли строка допустимым hex-цветом (#rgb или #rrggbb).
+     */
+    public static function isValidColor(string $color): bool
+    {
+        return (bool) preg_match('/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', trim($color));
+    }
+
+    /**
+     * Осветлённый/затемнённый вариант акцента — для hover-состояний.
+     */
+    public function accentHoverColor(): string
+    {
+        return self::shade($this->accentColor, -0.18);
+    }
+
+    /**
+     * Полупрозрачный акцент — для фонов активных элементов.
+     */
+    public function accentSoftColor(): string
+    {
+        [$r, $g, $b] = self::rgbFromHex($this->accentColor);
+        return 'rgba(' . $r . ', ' . $g . ', ' . $b . ', 0.14)';
+    }
+
+    /**
+     * Контрастный текст поверх акцентного цвета (чёрный или белый).
+     */
+    public function accentOnColor(): string
+    {
+        [$r, $g, $b] = self::rgbFromHex($this->accentColor);
+        $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+        return $luminance > 0.6 ? '#111827' : '#ffffff';
+    }
+
     // ---------- Сеттеры ----------
 
     public function setTitle(string $title): void { $this->title = trim($title) ?: 'Мой сайт'; }
     public function setAccentColor(string $color): void { $this->accentColor = self::normalizeColor($color); }
-    public function setFont(string $font): void { $this->font = $font !== '' ? $font : 'system-ui'; }
+    public function setFont(string $font): void { $this->font = self::normalizeFont($font); }
     public function setTheme(string $theme): void { $this->theme = self::normalizeTheme($theme); }
     public function setDescription(string $d): void { $this->description = $d; }
     public function setAuthor(string $a): void { $this->author = $a; }
@@ -272,15 +376,79 @@ final class Site
 
     private static function normalizeTheme(string $theme): string
     {
-        return in_array($theme, self::THEMES, true) ? $theme : 'light';
+        return array_key_exists($theme, self::THEMES) ? $theme : 'light';
     }
 
+    /**
+     * Нормализует шрифт: пресет или произвольное непустое значение.
+     */
+    private static function normalizeFont(string $font): string
+    {
+        $font = trim($font);
+        if (array_key_exists($font, self::FONTS)) {
+            return $font;
+        }
+        return $font !== '' ? $font : 'system-ui';
+    }
+
+    /**
+     * Приводит цвет к виду #rrggbb. Невалидный цвет — дефолтный акцент.
+     */
     private static function normalizeColor(string $color): string
     {
-        if (!preg_match('/^#?[0-9a-fA-F]{3,8}$/', $color)) {
-            return '#3b82f6';
+        $color = trim($color);
+
+        if (preg_match('/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color, $m) !== 1) {
+            return self::DEFAULT_ACCENT;
         }
-        return str_starts_with($color, '#') ? $color : '#' . $color;
+
+        $hex = $m[1];
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return '#' . strtolower($hex);
+    }
+
+    /**
+     * Разбирает #rrggbb в компоненты R, G, B.
+     *
+     * @return array{0:int,1:int,2:int}
+     */
+    private static function rgbFromHex(string $hex): array
+    {
+        $hex = ltrim($hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return [
+            (int) hexdec(substr($hex, 0, 2)),
+            (int) hexdec(substr($hex, 2, 2)),
+            (int) hexdec(substr($hex, 4, 2)),
+        ];
+    }
+
+    /**
+     * Изменяет яркость цвета. $amount от -1 (чёрный) до 1 (белый).
+     */
+    private static function shade(string $hex, float $amount): string
+    {
+        [$r, $g, $b] = self::rgbFromHex($hex);
+
+        $target = $amount < 0 ? 0 : 255;
+        $weight = min(1.0, abs($amount));
+
+        $r = (int) round($r + ($target - $r) * $weight);
+        $g = (int) round($g + ($target - $g) * $weight);
+        $b = (int) round($b + ($target - $b) * $weight);
+
+        return sprintf(
+            '#%02x%02x%02x',
+            max(0, min(255, $r)),
+            max(0, min(255, $g)),
+            max(0, min(255, $b))
+        );
     }
 
     /**
