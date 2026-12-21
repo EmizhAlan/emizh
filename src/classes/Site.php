@@ -40,6 +40,13 @@ final class Site
     /** Акцентный цвет по умолчанию. */
     private const DEFAULT_ACCENT = '#3b82f6';
 
+    /** Пресеты цветовых схем: ключ => подпись и акцентный цвет. */
+    private const COLOR_PRESETS = [
+        'blue'    => ['label' => 'Синяя', 'accent' => '#3b82f6'],
+        'emerald' => ['label' => 'Изумрудная', 'accent' => '#10b981'],
+        'violet'  => ['label' => 'Фиолетовая', 'accent' => '#8b5cf6'],
+    ];
+
     private string $title;
     private string $accentColor;
     private string $font;
@@ -217,6 +224,23 @@ final class Site
         return $font !== ''
             ? $font . ', system-ui, -apple-system, sans-serif'
             : self::FONT_STACKS['system-ui'];
+    }
+
+    /**
+     * Пресеты цветовых схем: ключ => ['label' => ..., 'accent' => ...].
+     * @return array<string, array{label: string, accent: string}>
+     */
+    public static function colorPresets(): array
+    {
+        return self::COLOR_PRESETS;
+    }
+
+    /**
+     * Акцентный цвет пресета по ключу или null, если ключа нет.
+     */
+    public static function colorPresetAccent(string $key): ?string
+    {
+        return self::COLOR_PRESETS[$key]['accent'] ?? null;
     }
 
     /**

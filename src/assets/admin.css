@@ -957,6 +957,112 @@
     text-transform: lowercase;
 }
 
+.admin-settings-presets {
+    margin: -4px 0 16px;
+}
+
+.admin-settings-presets-label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.admin-settings-presets-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.settings-preset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 999px;
+    background: #fff;
+    color: #1a1a1a;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.settings-preset:hover {
+    border-color: #999;
+}
+
+.settings-preset.is-active {
+    border-color: var(--accent, #3b82f6);
+    background: #f5f9ff;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.settings-preset-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+}
+
+.admin-settings-pick-hint {
+    margin-top: 14px;
+}
+
+.settings-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.settings-logo-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.settings-logo-option:hover {
+    border-color: #b0b0b0;
+}
+
+.settings-logo-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.settings-logo-option img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 4px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    pointer-events: none;
+}
+
+.settings-logo-option input:checked + img {
+    outline-color: var(--accent, #3b82f6);
+}
+
+.settings-logo-option input:focus-visible + img {
+    outline-color: #1a1a1a;
+}
+
 .admin-settings-thumb {
     margin-bottom: 12px;
     padding: 10px;

@@ -12,6 +12,9 @@ use Emizh\Classes\Storage;
 Auth::requireLogin();
 $site = Site::load();
 
+// Расширения изображений, которые принимаются в настройках
+$imageExts = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico'];
+
 if (isPost()) {
     Csrf::requireValid();
 
@@ -37,7 +40,7 @@ if (isPost()) {
     $site->setFont((string)($_POST['font'] ?? 'system-ui'));
 
     // ---- Загрузка файлов (логотип, favicon) ----
-    $uploadFile = function (string $fileKey): ?string {
+    $uploadFile = function (string $fileKey) use ($imageExts): ?string {
         if (!isset($_FILES[$fileKey]) || $_FILES[$fileKey]['error'] !== UPLOAD_ERR_OK) {
             return null;
         }
@@ -45,7 +48,7 @@ if (isPost()) {
         $file = $_FILES[$fileKey];
         $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
 
-        if (!in_array($ext, ['png', 'jpg', 'jpeg', 'svg', 'webp', 'ico'], true)) {
+        if (!in_array($ext, $imageExts, true)) {
             return null;
         }
 
@@ -68,6 +71,21 @@ if (isPost()) {
     }
     if ($path = $uploadFile('logo')) {
         $site->setLogo($path);
+    } elseif (!isset($_POST['remove_logo'])) {
+        // Выбор одного из уже загруженных изображений
+        $selectedLogo = trim((string)($_POST['logo_existing'] ?? ''));
+        if ($selectedLogo !== '') {
+            $name = basename($selectedLogo);
+            $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+            $validName = preg_match('/^[a-zA-Z0-9_\-]+\.[a-zA-Z0-9]+$/', $name) === 1;
+
+            if (!$validName || !in_array($ext, $imageExts, true) || !Storage::fileExists('uploads/' . $name)) {
+                $_SESSION['flash_error'] = 'Выбранный логотип не найден среди загруженных файлов.';
+                adminRedirect('settings.php');
+            }
+
+            $site->setLogo('uploads/' . $name);
+        }
     }
 
     if (isset($_POST['remove_favicon'])) {
@@ -82,8 +100,28 @@ if (isPost()) {
     adminRedirect('settings.php');
 }
 
-$themes = Site::themes();
-$fonts  = Site::fonts();
+$themes  = Site::themes();
+$fonts   = Site::fonts();
+$presets = Site::colorPresets();
+
+// Изображения из data/uploads для выбора готового логотипа
+$uploadImages = [];
+$uploadsDir = Storage::dataPath() . DIRECTORY_SEPARATOR . 'uploads';
+foreach (Storage::listFiles('uploads') as $fileName) {
+    $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+    $validName = preg_match('/^[a-zA-Z0-9_\-]+\.[a-zA-Z0-9]+$/', $fileName) === 1;
+    if ($validName && in_array($ext, $imageExts, true)) {
+        $uploadImages[] = $fileName;
+    }
+}
+
+// Свежие загрузки — первыми
+usort($uploadImages, static function (string $a, string $b) use ($uploadsDir): int {
+    return (int) @filemtime($uploadsDir . DIRECTORY_SEPARATOR . $b)
+        <=> (int) @filemtime($uploadsDir . DIRECTORY_SEPARATOR . $a);
+});
+
+$currentLogoName = basename($site->logo());
 
 ?><!DOCTYPE html>
 <html lang="ru" data-theme="light">
@@ -149,6 +187,21 @@ $fonts  = Site::fonts();
                                 <input type="text" name="accentColor" id="accent-color-text" value="<?= htmlspecialchars($site->accentColor(), ENT_QUOTES, 'UTF-8') ?>" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#3b82f6" autocomplete="off">
                             </span>
                         </label>
+
+                        <div class="admin-settings-presets">
+                            <span class="admin-settings-presets-label">Готовые схемы</span>
+                            <div class="admin-settings-presets-list">
+                                <?php foreach ($presets as $preset): ?>
+                                    <button type="button"
+                                            class="settings-preset<?= $site->accentColor() === $preset['accent'] ? ' is-active' : '' ?>"
+                                            data-color="<?= htmlspecialchars($preset['accent'], ENT_QUOTES, 'UTF-8') ?>"
+                                            title="Применить схему «<?= htmlspecialchars($preset['label'], ENT_QUOTES, 'UTF-8') ?>»">
+                                        <span class="settings-preset-swatch" style="background: <?= htmlspecialchars($preset['accent'], ENT_QUOTES, 'UTF-8') ?>"></span>
+                                        <span class="settings-preset-name"><?= htmlspecialchars($preset['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
 
                         <label class="admin-label">
                             <span>Тема</span>
@@ -225,7 +278,25 @@ $fonts  = Site::fonts();
                             </label>
                         <?php endif; ?>
 
-                        <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="admin-settings-file">
+                        <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/svg+xml,image/webp,image/x-icon" class="admin-settings-file">
+
+                        <?php if ($uploadImages !== []): ?>
+                            <p class="admin-settings-hint admin-settings-pick-hint">Или выберите из загруженных изображений:</p>
+                            <div class="settings-logo-grid">
+                                <?php foreach ($uploadImages as $imageName): ?>
+                                    <label class="settings-logo-option"
+                                           title="<?= htmlspecialchars($imageName, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="radio"
+                                               name="logo_existing"
+                                               value="<?= htmlspecialchars($imageName, ENT_QUOTES, 'UTF-8') ?>"
+                                               <?= $currentLogoName === $imageName ? 'checked' : '' ?>>
+                                        <img src="../media.php?file=<?= urlencode($imageName) ?>"
+                                             alt="<?= htmlspecialchars($imageName, ENT_QUOTES, 'UTF-8') ?>"
+                                             loading="lazy">
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="admin-settings-block">

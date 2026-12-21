@@ -18,6 +18,7 @@
     var authorInput = document.getElementById("settings-author");
     var previewTitle = document.getElementById("preview-title");
     var previewAuthor = document.getElementById("preview-author");
+    var presetButtons = document.querySelectorAll(".settings-preset");
 
     if (!preview) {
         return;
@@ -69,6 +70,18 @@
         return luminance > 0.6 ? "#111827" : "#ffffff";
     }
 
+    function setActivePreset(hex) {
+        var active = (hex || "").toLowerCase();
+        presetButtons.forEach(function (btn) {
+            var color = (btn.getAttribute("data-color") || "").toLowerCase();
+            if (color === active) {
+                btn.classList.add("is-active");
+            } else {
+                btn.classList.remove("is-active");
+            }
+        });
+    }
+
     function currentFontStack() {
         if (fontSelect && fontSelect.selectedOptions.length) {
             var stack = fontSelect.selectedOptions[0].getAttribute("data-stack");
@@ -104,6 +117,7 @@
         picker.addEventListener("input", function () {
             colorText.value = picker.value;
             updatePreview();
+            setActivePreset(picker.value);
         });
 
         colorText.addEventListener("input", function () {
@@ -112,8 +126,24 @@
                 picker.value = hex;
             }
             updatePreview();
+            setActivePreset(hex);
         });
     }
+
+    // Пресеты цветовых схем
+    presetButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var hex = normalizeHex(btn.getAttribute("data-color")) || DEFAULT_ACCENT;
+            if (colorText) {
+                colorText.value = hex;
+            }
+            if (picker) {
+                picker.value = hex;
+            }
+            updatePreview();
+            setActivePreset(hex);
+        });
+    });
 
     if (themeSelect) {
         themeSelect.addEventListener("change", updatePreview);
@@ -129,4 +159,5 @@
     }
 
     updatePreview();
+    setActivePreset(normalizeHex(colorText ? colorText.value : ""));
 })();
