@@ -33,7 +33,7 @@ if (isPost()) {
         adminRedirect('settings.php');
     }
     $site->setAccentColor($accentColor);
-    $site->setTheme((string)($_POST['theme'] ?? 'light'));
+    $site->setTheme((string)($_POST['theme'] ?? 'auto'));
     $site->setFont((string)($_POST['font'] ?? 'system-ui'));
 
     // ---- Загрузка файлов (логотип, favicon) ----
@@ -160,6 +160,10 @@ $fonts  = Site::fonts();
                                 <?php endforeach; ?>
                             </select>
                         </label>
+                        <p class="admin-settings-hint">
+                            «Системная» следует теме браузера (prefers-color-scheme).
+                            Посетитель также может переключить тему кнопкой в шапке сайта — выбор запоминается в его браузере.
+                        </p>
 
                         <label class="admin-label">
                             <span>Шрифт</span>

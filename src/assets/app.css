@@ -4,6 +4,10 @@
  * Все цвета читательской части собраны здесь.
  * Тема, акцент и шрифт переопределяются из data/site.json
  * в inline-style тега <html> на странице (см. index.php, preview_page.php).
+ *
+ * data-theme="auto" следует системной теме браузера
+ * (prefers-color-scheme), а theme.js переключает светлую и тёмную
+ * тему без перезагрузки и запоминает выбор в localStorage.
  */
 :root {
     color-scheme: light;
@@ -64,6 +68,36 @@
     --success-badge: #059669;
 
     --flash-bg: rgba(251, 191, 36, 0.18);
+}
+
+/* Системная тема: тёмная палитра, когда браузер просит тёмное оформление */
+[data-theme="auto"] {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="auto"] {
+        --bg: #0d1117;
+        --bg-soft: #161b22;
+        --text: #e6edf3;
+        --text-muted: #8b949e;
+        --border: #30363d;
+
+        --warning-bg: #2b1a0c;
+        --warning-border: #9a3412;
+        --warning-text: #fdba74;
+        --warning-strong: #fdba74;
+        --warning-badge: #ea580c;
+        --warning-code-bg: #3a2410;
+
+        --success-bg: #0b2a1e;
+        --success-border: #065f46;
+        --success-text: #a7f3d0;
+        --success-strong: #6ee7b7;
+        --success-badge: #059669;
+
+        --flash-bg: rgba(251, 191, 36, 0.18);
+    }
 }
 
 /* ---------- Общее ---------- */
@@ -151,6 +185,69 @@ a:hover {
     color: var(--accent-hover);
     background: var(--accent-soft);
     font-weight: 500;
+}
+
+.site-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Переключатель темы в шапке сайта */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.theme-toggle:hover {
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+    border-color: var(--accent-soft);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theme-toggle-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+/* В светлой теме показываем луну (переход на тёмную), в тёмной — солнце */
+.theme-toggle-icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle-icon-sun {
+    display: block;
+}
+
+[data-theme="dark"] .theme-toggle-icon-moon {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="auto"] .theme-toggle-icon-sun {
+        display: block;
+    }
+
+    [data-theme="auto"] .theme-toggle-icon-moon {
+        display: none;
+    }
 }
 
 /* ---------- Содержимое ---------- */

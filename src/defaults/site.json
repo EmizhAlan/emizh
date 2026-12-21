@@ -2,7 +2,7 @@
   "title": "Мой сайт",
   "accentColor": "#3b82f6",
   "font": "system-ui",
-  "theme": "light",
+  "theme": "auto",
   "description": "Персональный сайт на emizh",
   "author": "",
   "homePage": "home",

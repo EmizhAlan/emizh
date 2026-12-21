@@ -16,6 +16,7 @@ final class Site
 {
     /** Доступные темы оформления: ключ => подпись для интерфейса. */
     private const THEMES = [
+        'auto'  => 'Системная',
         'light' => 'Светлая',
         'dark'  => 'Тёмная',
     ];
@@ -56,7 +57,7 @@ final class Site
         string $title = 'Мой сайт',
         string $accentColor = self::DEFAULT_ACCENT,
         string $font = 'system-ui',
-        string $theme = 'light',
+        string $theme = 'auto',
         string $description = '',
         string $author = '',
         string $homePage = '',
@@ -98,7 +99,7 @@ final class Site
             (string) ($data['title'] ?? 'Мой сайт'),
             (string) ($data['accentColor'] ?? self::DEFAULT_ACCENT),
             (string) ($data['font'] ?? 'system-ui'),
-            (string) ($data['theme'] ?? 'light'),
+            (string) ($data['theme'] ?? 'auto'),
             (string) ($data['description'] ?? ''),
             (string) ($data['author'] ?? ''),
             (string) ($data['homePage'] ?? ''),
@@ -376,7 +377,7 @@ final class Site
 
     private static function normalizeTheme(string $theme): string
     {
-        return array_key_exists($theme, self::THEMES) ? $theme : 'light';
+        return array_key_exists($theme, self::THEMES) ? $theme : 'auto';
     }
 
     /**
