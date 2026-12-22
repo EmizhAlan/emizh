@@ -30,6 +30,7 @@ $mimes = [
     'gif'  => 'image/gif',
     'webp' => 'image/webp',
     'svg'  => 'image/svg+xml',
+    'ico'  => 'image/x-icon',
 ];
 
 $mime = $mimes[$ext] ?? 'application/octet-stream';

@@ -22,7 +22,7 @@ $username = Auth::currentUser();
 </head>
 <body class="admin-body">
 
-<div class="admin-container">
+<div class="admin-container admin-container-wide">
 
     <?= adminNav('update') ?>
 
@@ -40,7 +40,7 @@ $username = Auth::currentUser();
             Вы отвечаете за сохранность своих данных.
         </div>
 
-        <form method="post" action="update_save.php" enctype="multipart/form-data" class="admin-form"
+        <form method="post" action="update_save.php" enctype="multipart/form-data" class="admin-form admin-update-form"
               data-confirm="#admin-confirm-modal"
               data-confirm-title="Обновление системы"
               data-confirm-message="Загруженный архив перезапишет файлы системы. Перед обновлением обязательно сделайте резервную копию папки data/ и файла owner.json."
@@ -53,11 +53,20 @@ $username = Auth::currentUser();
                 <input type="file" name="archive" accept=".zip" required>
             </label>
 
-            <p class="admin-subtitle" style="margin-top: 8px;">
+            <p class="admin-settings-hint" style="margin: 0;">
                 Загружайте только официальные архивы <code>emizh-vX.Y.Z-dist.zip</code> из репозитория проекта.
             </p>
 
-            <div class="admin-form-inline" style="margin-top: 24px;">
+            <div class="admin-update-notes">
+                <p class="admin-update-notes-title">Что произойдёт при обновлении</p>
+                <ul>
+                    <li>Файлы приложения будут заменены версией из архива.</li>
+                    <li>Папка <code>data/</code> и файл <code>owner.json</code> не затрагиваются.</li>
+                    <li>Перед распаковкой текущие файлы сохраняются во временной резервной копии.</li>
+                </ul>
+            </div>
+
+            <div class="admin-form-actions">
                 <a href="dashboard.php" class="admin-btn admin-btn-secondary">Отмена</a>
                 <button type="submit" class="admin-btn admin-btn-danger">Обновить и перезаписать</button>
             </div>

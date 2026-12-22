@@ -44,7 +44,7 @@ if (isPost()) {
     <link rel="stylesheet" href="../assets/admin.css">
 </head>
 <body class="admin-body">
-<div class="admin-container">
+<div class="admin-container admin-container-wide">
     <?= adminNav() ?>
 
     <?= adminFlash() ?>

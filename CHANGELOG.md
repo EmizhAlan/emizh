@@ -7,6 +7,27 @@
 
 ## [Unreleased]
 
+## [0.5.4] — 2026-12-21
+
+### Добавлено
+- **Favicon-генератор.** При загрузке PNG в настройках автоматически собирается `.ico` (PNG-in-ICO) без внешних библиотек и без GD. В `site.json` хранится путь к сгенерированному `.ico` (`faviconIco`).
+- **Правильные `<link>`-теги.** Сайт и предпросмотр отдают `type="image/x-icon"` для `.ico`, `type="image/svg+xml"` для SVG и `type="image/png"` для PNG; при отсутствии favicon используется логотип.
+- **SVG в favicon.** SVG подключается напрямую через `<link type="image/svg+xml">`; `.ico` из SVG собирается, если на сервере доступен Imagick.
+- **Предпросмотр favicon в настройках.** Миниатюра иконки, расширение и бейдж «ICO сгенерирован».
+- **Более широкая вкладка «Обновление».** Страница использует широкий контейнер (`admin-container-wide`), как и остальные разделы; форма обновления не растягивается на всю ширину карточки, добавлен блок «Что произойдёт при обновлении» и выровненный блок действий.
+
+### Изменено
+- **`Favicon`** (новый класс): `generate()`, `icoFromPng()`, `isPng()`, `isSvg()`, `pngSize()` — сборка ICO-контейнера вручную (заголовок + запись + PNG).
+- **`Site`**: поле `faviconIco`, геттер `faviconIco()` и сеттер `setFaviconIco()`; сохранение в `site.json`.
+- **`settings.php`**: генерация `.ico` при загрузке PNG; удаление старого `.ico` при снятии favicon; блок предпросмотра favicon.
+- **`media.php`**: MIME-тип `image/x-icon` для `.ico`.
+- **`admin.css`**: исправлен `.admin-alert` (был flex — текст рассыпался в колонки из-за вложенных `<code>`); блоки `.admin-update-*`, `.admin-settings-favicon-*`, `.admin-form-actions`, `.admin-badge-success`.
+- **`update.php` / `delete.php` / `site.php`**: широкий контейнер для страниц, ранее использовавших узкий.
+
+### Ограничения
+- `.ico` из PNG содержит один кадр исходного размера (без многокадрового ICO 16/32/48).
+- Для SVG без Imagick `.ico` не генерируется — используется прямой `<link type="image/svg+xml">`.
+
 ## [0.5.3] — 2026-12-21
 
 ### Добавлено
@@ -260,7 +281,8 @@
 ### Добавлено
 - Первый рабочий каркас
 
-[Unreleased]: https://github.com/EmizhAlan/emizh/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/EmizhAlan/emizh/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/EmizhAlan/emizh/releases/tag/v0.5.4
 [0.5.3]: https://github.com/EmizhAlan/emizh/releases/tag/v0.5.3
 [0.5.2]: https://github.com/EmizhAlan/emizh/releases/tag/v0.5.2
 [0.5.1]: https://github.com/EmizhAlan/emizh/releases/tag/v0.5.1

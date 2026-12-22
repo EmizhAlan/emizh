@@ -76,7 +76,7 @@ $backUrl = adminBackUrl('dashboard.php');
 </head>
 <body class="admin-body">
 
-<div class="admin-container">
+<div class="admin-container admin-container-wide">
 
     <?= adminNav() ?>
 

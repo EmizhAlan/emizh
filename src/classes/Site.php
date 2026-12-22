@@ -78,6 +78,8 @@ final class Site
     private array $pageOrder;
     private string $logo;
     private string $favicon = '';
+    /** Путь к .ico, сгенерированному из favicon (PNG). */
+    private string $faviconIco = '';
     private bool $showLogoInHeader = true;
 
     public function __construct(
@@ -91,6 +93,7 @@ final class Site
         array $pageOrder = [],
         string $logo = '',
         string $favicon = '',
+        string $faviconIco = '',
         bool $showLogoInHeader = true
     ) {
         $this->title = trim($title) !== '' ? trim($title) : 'Мой сайт';
@@ -103,6 +106,7 @@ final class Site
         $this->pageOrder = array_values(array_unique($pageOrder));
         $this->logo = $logo;
         $this->favicon = $favicon;
+        $this->faviconIco = $faviconIco;
         $this->showLogoInHeader = $showLogoInHeader;
     }
 
@@ -133,6 +137,7 @@ final class Site
             is_array($data['pageOrder'] ?? null) ? $data['pageOrder'] : [],
             (string) ($data['logo'] ?? ''),
             (string)($data['favicon'] ?? ''),
+            (string) ($data['faviconIco'] ?? ''),
             (bool) ($data['showLogoInHeader'] ?? true)
         );
     }
@@ -178,6 +183,7 @@ final class Site
             'pageOrder' => $this->pageOrder,
             'logo' => $this->logo,
             'favicon' => $this->favicon,
+            'faviconIco' => $this->faviconIco,
             'showLogoInHeader' => $this->showLogoInHeader,
         ];
     }
@@ -197,6 +203,7 @@ final class Site
 
     public function logo(): string { return $this->logo; }
     public function favicon(): string { return $this->favicon; }
+    public function faviconIco(): string { return $this->faviconIco; }
 
     public function showLogoInHeader(): bool { return $this->showLogoInHeader; }
 
@@ -378,6 +385,7 @@ final class Site
 
     public function setLogo(string $logo): void { $this->logo = $logo; }
     public function setFavicon(string $favicon): void { $this->favicon = $favicon; }
+    public function setFaviconIco(string $faviconIco): void { $this->faviconIco = $faviconIco; }
 
     public function setShowLogoInHeader(bool $show): void { $this->showLogoInHeader = $show; }
 

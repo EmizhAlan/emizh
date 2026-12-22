@@ -8,6 +8,7 @@ use Emizh\Classes\Auth;
 use Emizh\Classes\Csrf;
 use Emizh\Classes\Site;
 use Emizh\Classes\Storage;
+use Emizh\Classes\Favicon;
 
 Auth::requireLogin();
 $site = Site::load();
@@ -88,11 +89,37 @@ if (isPost()) {
         }
     }
 
+    // ---- Favicon ----
+    $faviconChanged = false;
+
     if (isset($_POST['remove_favicon'])) {
+        // Удаляем старый .ico, если он был сгенерирован
+        if ($site->faviconIco() !== '') {
+            @unlink(Storage::dataPath() . DIRECTORY_SEPARATOR . $site->faviconIco());
+        }
         $site->setFavicon('');
-    }
-    if ($path = $uploadFile('favicon')) {
-        $site->setFavicon($path);
+        $site->setFaviconIco('');
+        $faviconChanged = true;
+    } elseif ($path = $uploadFile('favicon')) {
+        $faviconChanged = true;
+
+        // Если загружен PNG — генерируем .ico
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if ($ext === 'png') {
+            $icoPath = Favicon::generate($path);
+            if ($icoPath !== null) {
+                $site->setFavicon($path);
+                $site->setFaviconIco($icoPath);
+            } else {
+                // Не удалось сгенерировать ICO — используем PNG напрямую
+                $site->setFavicon($path);
+                $site->setFaviconIco('');
+            }
+        } else {
+            // SVG, JPG, ICO и т.д. — используем как есть
+            $site->setFavicon($path);
+            $site->setFaviconIco('');
+        }
     }
 
     $site->save();
@@ -327,11 +354,19 @@ $currentLogoName = basename($site->logo());
 
                     <div class="admin-settings-block">
                         <h3>Иконка сайта (favicon)</h3>
-                        <p class="admin-settings-hint">Появится на вкладке браузера.</p>
+                        <p class="admin-settings-hint">Появится на вкладке браузера. PNG автоматически конвертируется в .ico.</p>
 
                         <?php if ($site->favicon() !== ''): ?>
-                            <div class="admin-settings-thumb">
-                                <img src="../media.php?file=<?= urlencode(basename($site->favicon())) ?>" alt="Favicon">
+                            <div class="admin-settings-favicon-preview">
+                                <div class="admin-settings-favicon-thumb">
+                                    <img src="../media.php?file=<?= urlencode(basename($site->favicon())) ?>" alt="Favicon">
+                                </div>
+                                <div class="admin-settings-favicon-info">
+                                    <?php if ($site->faviconIco() !== ''): ?>
+                                        <span class="admin-badge admin-badge-success">ICO сгенерирован</span>
+                                    <?php endif; ?>
+                                    <span class="admin-settings-favicon-ext"><?= strtoupper(pathinfo($site->favicon(), PATHINFO_EXTENSION)) ?></span>
+                                </div>
                             </div>
                             <label class="admin-settings-check">
                                 <input type="checkbox" name="remove_favicon" value="1"> Удалить иконку
