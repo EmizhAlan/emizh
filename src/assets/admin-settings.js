@@ -14,6 +14,8 @@
     var colorText = document.getElementById("accent-color-text");
     var themeSelect = document.getElementById("settings-theme");
     var fontSelect = document.getElementById("settings-font");
+    var customCssInput = document.getElementById("settings-custom-css");
+    var customCssPreview = document.getElementById("preview-custom-css");
     var titleInput = document.getElementById("settings-title");
     var authorInput = document.getElementById("settings-author");
     var previewTitle = document.getElementById("preview-title");
@@ -203,6 +205,20 @@
     }
     if (authorInput) {
         authorInput.addEventListener("input", updatePreview);
+    }
+
+    // Живой предпросмотр пользовательских CSS-стилей
+    if (customCssInput && customCssPreview) {
+        var cssTimer = null;
+        customCssInput.addEventListener("input", function () {
+            if (cssTimer !== null) {
+                clearTimeout(cssTimer);
+            }
+            cssTimer = setTimeout(function () {
+                customCssPreview.textContent = customCssInput.value;
+                cssTimer = null;
+            }, 200);
+        });
     }
 
     updatePreview();

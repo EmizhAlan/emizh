@@ -1270,6 +1270,16 @@
     color: #98a2b3;
 }
 
+/* Поле пользовательских CSS-стилей */
+.admin-settings-css {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    min-height: 180px;
+    resize: vertical;
+    background: #fafbfc;
+}
+
 .admin-settings-color-row {
     display: flex;
     align-items: center;

@@ -80,7 +80,12 @@ final class Site
     private string $favicon = '';
     /** Путь к .ico, сгенерированному из favicon (PNG). */
     private string $faviconIco = '';
+    /** Пользовательские CSS-стили для вставки в <head>. */
+    private string $customCss = '';
     private bool $showLogoInHeader = true;
+
+    /** Максимальный размер пользовательских CSS-стилей, символов. */
+    public const CUSTOM_CSS_MAX_LENGTH = 20000;
 
     public function __construct(
         string $title = 'Мой сайт',
@@ -94,6 +99,7 @@ final class Site
         string $logo = '',
         string $favicon = '',
         string $faviconIco = '',
+        string $customCss = '',
         bool $showLogoInHeader = true
     ) {
         $this->title = trim($title) !== '' ? trim($title) : 'Мой сайт';
@@ -107,6 +113,7 @@ final class Site
         $this->logo = $logo;
         $this->favicon = $favicon;
         $this->faviconIco = $faviconIco;
+        $this->customCss = self::normalizeCustomCss($customCss);
         $this->showLogoInHeader = $showLogoInHeader;
     }
 
@@ -138,6 +145,7 @@ final class Site
             (string) ($data['logo'] ?? ''),
             (string)($data['favicon'] ?? ''),
             (string) ($data['faviconIco'] ?? ''),
+            (string) ($data['customCss'] ?? ''),
             (bool) ($data['showLogoInHeader'] ?? true)
         );
     }
@@ -184,6 +192,7 @@ final class Site
             'logo' => $this->logo,
             'favicon' => $this->favicon,
             'faviconIco' => $this->faviconIco,
+            'customCss' => $this->customCss,
             'showLogoInHeader' => $this->showLogoInHeader,
         ];
     }
@@ -204,6 +213,7 @@ final class Site
     public function logo(): string { return $this->logo; }
     public function favicon(): string { return $this->favicon; }
     public function faviconIco(): string { return $this->faviconIco; }
+    public function customCss(): string { return $this->customCss; }
 
     public function showLogoInHeader(): bool { return $this->showLogoInHeader; }
 
@@ -386,6 +396,7 @@ final class Site
     public function setLogo(string $logo): void { $this->logo = $logo; }
     public function setFavicon(string $favicon): void { $this->favicon = $favicon; }
     public function setFaviconIco(string $faviconIco): void { $this->faviconIco = $faviconIco; }
+    public function setCustomCss(string $customCss): void { $this->customCss = self::normalizeCustomCss($customCss); }
 
     public function setShowLogoInHeader(bool $show): void { $this->showLogoInHeader = $show; }
 
@@ -512,6 +523,26 @@ final class Site
             return $font;
         }
         return $font !== '' ? $font : 'system-ui';
+    }
+
+    /**
+     * Нормализует пользовательские CSS-стили.
+     *
+     * Ограничивает размер и не даёт стилевому блоку закрыться
+     * досрочно: последовательность </style заменяется на безопасную.
+     */
+    private static function normalizeCustomCss(string $css): string
+    {
+        $css = str_replace("\r\n", "\n", $css);
+        $css = str_replace("\r", "\n", $css);
+
+        if (mb_strlen($css, 'UTF-8') > self::CUSTOM_CSS_MAX_LENGTH) {
+            $css = mb_substr($css, 0, self::CUSTOM_CSS_MAX_LENGTH, 'UTF-8');
+        }
+
+        // Замена закрывающего тега: <\/style> не закрывает <style>,
+        // но остаётся валидным CSS-символом (экранирование в строках).
+        return str_ireplace('</style', '<\\/style', $css);
     }
 
     /**

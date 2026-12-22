@@ -122,6 +122,15 @@ if (isPost()) {
         }
     }
 
+    // ---- Пользовательские CSS-стили ----
+    $customCss = (string) ($_POST['custom_css'] ?? '');
+    if (mb_strlen($customCss, 'UTF-8') > Site::CUSTOM_CSS_MAX_LENGTH) {
+        $_SESSION['flash_error'] = 'Дополнительные стили слишком длинные (максимум '
+            . Site::CUSTOM_CSS_MAX_LENGTH . ' символов).';
+        adminRedirect('settings.php');
+    }
+    $site->setCustomCss($customCss);
+
     $site->save();
     $_SESSION['flash_success'] = 'Настройки сохранены.';
     adminRedirect('settings.php');
@@ -284,6 +293,25 @@ $currentLogoName = basename($site->logo());
                             <div class="admin-settings-font-name" id="font-preview-name"><?= htmlspecialchars($site->fontLabel(), ENT_QUOTES, 'UTF-8') ?></div>
                         </div>
                     </div>
+
+                    <div class="admin-settings-block">
+                        <h3>Дополнительные стили</h3>
+                        <p class="admin-settings-hint">
+                            CSS, который добавляется в <code>&lt;head&gt;</code> каждой страницы сайта.
+                            Применяется после основных стилей, поэтому может их переопределять.
+                        </p>
+
+                        <label class="admin-label">
+                            <textarea name="custom_css" id="settings-custom-css"
+                                      class="admin-settings-css"
+                                      maxlength="<?= Site::CUSTOM_CSS_MAX_LENGTH ?>"
+                                      spellcheck="false"
+                                      placeholder="Например:&#10;.site-title { letter-spacing: 0.02em; }&#10;.site-header { border-bottom: 1px solid #eee; }"><?= htmlspecialchars($site->customCss(), ENT_QUOTES, 'UTF-8') ?></textarea>
+                        </label>
+                        <p class="admin-settings-hint">
+                            До <?= Site::CUSTOM_CSS_MAX_LENGTH ?> символов. Поддерживается живой предпросмотр справа.
+                        </p>
+                    </div>
                 </div>
 
                 <!-- ПРАВАЯ КОЛОНКА -->
@@ -315,6 +343,11 @@ $currentLogoName = basename($site->logo());
                             <div class="settings-preview-footer">
                                 <span id="preview-author"><?= htmlspecialchars($site->author(), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
+                            <?php if ($site->customCss() !== ''): ?>
+                                <style id="preview-custom-css"><?= $site->customCss() ?></style>
+                            <?php else: ?>
+                                <style id="preview-custom-css"></style>
+                            <?php endif; ?>
                         </div>
                     </div>
 

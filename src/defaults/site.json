@@ -9,5 +9,6 @@
   "pageOrder": ["home", "about"],
   "logo": "",
   "favicon": "",
+  "customCss": "",
   "showLogoInHeader": true
 }

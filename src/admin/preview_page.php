@@ -104,6 +104,9 @@ $initialStatus = $updated > 0
         <link rel="stylesheet" href="<?= previewE($googleFontUrl) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="../assets/app.css">
+    <?php if ($site->customCss() !== ''): ?>
+        <style><?= str_ireplace('</style', '<\\/style', $site->customCss()) ?></style>
+    <?php endif; ?>
     <script src="../assets/theme.js"></script>
 </head>
 <body class="is-preview" data-preview-key="<?= previewE($key) ?>">
