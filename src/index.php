@@ -67,6 +67,12 @@ $accentColor = $site->accentColor();
     <?php if ($site->author() !== ''): ?>
         <meta name="author" content="<?= e($site->author()) ?>">
     <?php endif; ?>
+    <?php $googleFontUrl = $site->googleFontStylesheet(); ?>
+    <?php if ($googleFontUrl !== null): ?>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="<?= e($googleFontUrl) ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="assets/app.css">
     <script src="assets/theme.js"></script>
 </head>

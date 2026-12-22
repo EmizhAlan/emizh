@@ -433,8 +433,11 @@ final class Auth
     /**
      * Требовать вход. Если не залогинен — редирект на главную админки.
      * После вызова можно смело работать с $user = Auth::currentUser().
+     *
+     * @param string|null $adminBase Куда редиректить; null — вычислить
+     *        автоматически по пути текущего скрипта (поддержка подпапок)
      */
-    public static function requireLogin(string $adminBase = '/admin/'): void
+    public static function requireLogin(?string $adminBase = null): void
     {
         self::startSession();
 
@@ -443,20 +446,35 @@ final class Auth
         }
 
         $_SESSION['flash_error'] = 'Требуется вход.';
-        self::redirect($adminBase);
+        self::redirect($adminBase ?? self::adminBase());
     }
 
     /**
      * Требовать наличие владельца.
      * Используется на страницах, которые бессмысленны до регистрации.
      */
-    public static function requireOwner(string $adminBase = '/admin/'): void
+    public static function requireOwner(?string $adminBase = null): void
     {
         if (self::ownerExists()) {
             return;
         }
 
-        self::redirect($adminBase);
+        self::redirect($adminBase ?? self::adminBase());
+    }
+
+    /**
+     * Базовый путь админки с завершающим слэшем.
+     *
+     * Вычисляется по пути текущего скрипта (например, /admin/dashboard.php
+     * → /admin/), поэтому корректно работает и когда сайт развёрнут
+     * в подпапке (например, http://localhost/src/).
+     */
+    private static function adminBase(): string
+    {
+        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $dir = rtrim(dirname($script), '/');
+
+        return $dir !== '' ? $dir . '/' : '/admin/';
     }
 
     /**

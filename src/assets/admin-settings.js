@@ -92,6 +92,52 @@
         return "system-ui, -apple-system, sans-serif";
     }
 
+    /** Подключить стили Google Fonts для предпросмотра (один link, обновляется на месте). */
+    function loadGoogleFont(url) {
+        var link = document.getElementById("font-preview-google-font");
+
+        if (!url) {
+            if (link) {
+                link.remove();
+            }
+            return;
+        }
+
+        if (!link) {
+            link = document.createElement("link");
+            link.id = "font-preview-google-font";
+            link.rel = "stylesheet";
+            document.head.appendChild(link);
+        }
+
+        if (link.href !== url) {
+            link.href = url;
+        }
+    }
+
+    /** Обновить блок «Предпросмотр шрифта» под выбранный пресет. */
+    function updateFontPreview() {
+        if (!fontSelect || !fontSelect.selectedOptions.length) {
+            return;
+        }
+
+        var option = fontSelect.selectedOptions[0];
+        var stack = option.getAttribute("data-stack") || "";
+        var google = option.getAttribute("data-google") || "";
+
+        loadGoogleFont(google);
+
+        var sample = document.getElementById("font-preview");
+        if (sample) {
+            sample.style.fontFamily = stack;
+        }
+
+        var name = document.getElementById("font-preview-name");
+        if (name) {
+            name.textContent = option.textContent.trim();
+        }
+    }
+
     function updatePreview() {
         var hex = normalizeHex(colorText ? colorText.value : "") || DEFAULT_ACCENT;
 
@@ -100,6 +146,7 @@
         preview.style.setProperty("--accent-soft", softColor(hex));
         preview.style.setProperty("--accent-contrast", onColor(hex));
         preview.style.setProperty("--font", currentFontStack());
+        updateFontPreview();
 
         if (themeSelect) {
             preview.setAttribute("data-theme", themeSelect.value);

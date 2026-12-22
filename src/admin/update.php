@@ -24,14 +24,7 @@ $username = Auth::currentUser();
 
 <div class="admin-container">
 
-    <div class="admin-topbar">
-        <div class="admin-topbar-title">
-            <?= adminBack('dashboard.php') ?>
-        </div>
-        <div class="admin-topbar-user">
-            <?= htmlspecialchars((string)$username, ENT_QUOTES, 'UTF-8') ?>
-        </div>
-    </div>
+    <?= adminNav('update') ?>
 
     <?= adminFlash() ?>
 

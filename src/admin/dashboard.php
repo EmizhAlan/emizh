@@ -30,20 +30,7 @@ $pages = $site->pages(); // ['slug' => Page]
 
 <div class="admin-container admin-container-wide">
 
-    <div class="admin-topbar">
-        <div class="admin-topbar-title">Панель управления</div>
-        <div class="admin-topbar-user">
-            <?= htmlspecialchars((string)$username, ENT_QUOTES, 'UTF-8') ?>
-            <a href="password.php" class="admin-btn admin-btn-small admin-btn-secondary">Сменить пароль</a>
-            <a href="update.php" class="admin-btn admin-btn-small admin-btn-secondary">Обновление</a>
-            <a href="settings.php" class="admin-btn admin-btn-small admin-btn-secondary">Настройки сайта</a>
-            <a href="../" target="_blank" class="admin-btn admin-btn-small admin-btn-secondary">Открыть сайт</a>
-            <form method="post" action="logout.php" style="display:inline">
-                <?= csrfField() ?>
-                <button type="submit" class="admin-btn admin-btn-small admin-btn-secondary">Выйти</button>
-            </form>
-        </div>
-    </div>
+    <?= adminNav('dashboard') ?>
 
     <?= adminFlash() ?>
 
@@ -122,13 +109,17 @@ $pages = $site->pages(); // ['slug' => Page]
                                             <?= csrfField() ?>
                                             <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
                                             <input type="hidden" name="action" value="up">
-                                            <button type="submit" class="admin-btn-icon" title="Вверх" <?= $isFirst ? 'disabled' : '' ?>>↑</button>
+                                            <button type="submit" class="admin-icon-btn" title="Вверх" aria-label="Переместить вверх" <?= $isFirst ? 'disabled' : '' ?>>
+                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+                                            </button>
                                         </form>
                                         <form method="post" action="reorder.php" class="admin-order-form">
                                             <?= csrfField() ?>
                                             <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
                                             <input type="hidden" name="action" value="down">
-                                            <button type="submit" class="admin-btn-icon" title="Вниз" <?= $isLast ? 'disabled' : '' ?>>↓</button>
+                                            <button type="submit" class="admin-icon-btn" title="Вниз" aria-label="Переместить вниз" <?= $isLast ? 'disabled' : '' ?>>
+                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>
+                                            </button>
                                         </form>
                                     </div>
 
@@ -138,26 +129,38 @@ $pages = $site->pages(); // ['slug' => Page]
                                             <?= csrfField() ?>
                                             <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
                                             <input type="hidden" name="action" value="make_home">
-                                            <button type="submit" class="admin-btn admin-btn-small admin-btn-secondary" title="Назначить главной">Сделать главной</button>
+                                            <button type="submit" class="admin-icon-btn" title="Назначить главной" aria-label="Назначить главной">
+                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.8Z"/></svg>
+                                            </button>
                                         </form>
                                     <?php endif; ?>
 
-                                    <!-- Редактировать и удалить -->
-                                    <a href="edit.php?slug=<?= urlencode($slug) ?>" class="admin-btn admin-btn-small admin-btn-secondary">Редактировать</a>
+                                    <!-- Редактировать -->
+                                    <a href="edit.php?slug=<?= urlencode($slug) ?>" class="admin-icon-btn" title="Редактировать" aria-label="Редактировать">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 2.3a1.6 1.6 0 0 1 2.3 2.3l-8 8L2 13.5l.9-3.6 8.4-7.6Z"/></svg>
+                                    </a>
+
+                                    <!-- В меню -->
+                                    <form method="post" action="toggle_nav.php" class="admin-order-form">
+                                        <?= csrfField() ?>
+                                        <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="submit" class="admin-icon-btn<?= $page->showInNav() ? '' : ' is-off' ?>" title="<?= $page->showInNav() ? 'Скрыть из меню' : 'Показать в меню' ?>" aria-label="<?= $page->showInNav() ? 'Скрыть из меню' : 'Показать в меню' ?>">
+                                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>
+                                        </button>
+                                    </form>
+
+                                    <!-- Удалить -->
                                     <a href="delete.php?slug=<?= urlencode($slug) ?>"
-                                       class="admin-btn admin-btn-small admin-btn-danger"
+                                       class="admin-icon-btn admin-icon-btn-danger"
+                                       title="Удалить"
+                                       aria-label="Удалить"
                                        data-confirm="#admin-confirm-modal"
                                        data-confirm-title="Удалить страницу?"
                                        data-confirm-message="Страница «<?= htmlspecialchars($page->title(), ENT_QUOTES, 'UTF-8') ?>» (адрес /<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>) будет удалена навсегда. Действие нельзя отменить."
                                        <?= $isHome ? 'data-confirm-warning="Это главная страница сайта. После удаления главной станет другая страница (если они есть)."' : '' ?>
-                                        data-confirm-submit="Удалить навсегда">Удалить</a>
-                                    <form method="post" action="toggle_nav.php" class="admin-order-form">
-                                        <?= csrfField() ?>
-                                        <input type="hidden" name="slug" value="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>">
-                                        <button type="submit" class="admin-btn admin-btn-small admin-btn-secondary" title="<?= $page->showInNav() ? 'Скрыть из меню' : 'Показать в меню' ?>">
-                                            <?= $page->showInNav() ? 'В меню ✓' : 'В меню ✗' ?>
-                                        </button>
-                                    </form>
+                                        data-confirm-submit="Удалить навсегда">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 2h3M6 6.5v5M10 6.5v5M4 4l.6 9a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L12 4"/></svg>
+                                    </a>
                                 </div>
                             </td>
                         </tr>

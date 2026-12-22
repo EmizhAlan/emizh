@@ -53,4 +53,4 @@ unset($_SESSION['_rate_hint']);
 RateLimit::clear($rateKey);
 
 $_SESSION['flash_success'] = 'Вы вошли в админку.';
-adminRedirect('./');
+adminRedirect('dashboard.php');

@@ -18,6 +18,48 @@ ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
 error_reporting(E_ALL);
 
+// ---- Полифилл mbstring ----
+// Приложение должно работать даже на PHP без расширения mbstring.
+// Задаём минимальные аналоги для UTF-8 строк: они корректны для
+// латиницы и цифр, для не-UTF-8 строк ведут себя как обычные строковые.
+if (!function_exists('mb_strtolower')) {
+    function mb_strtolower(string $string, ?string $encoding = null): string
+    {
+        return strtolower($string);
+    }
+}
+
+if (!function_exists('mb_strtoupper')) {
+    function mb_strtoupper(string $string, ?string $encoding = null): string
+    {
+        return strtoupper($string);
+    }
+}
+
+if (!function_exists('mb_strlen')) {
+    function mb_strlen(string $string, ?string $encoding = null): int
+    {
+        $chars = preg_split('//u', $string, -1, PREG_SPLIT_NO_EMPTY);
+        return $chars === false ? strlen($string) : count($chars);
+    }
+}
+
+if (!function_exists('mb_substr')) {
+    function mb_substr(string $string, int $start, ?int $length = null, ?string $encoding = null): string
+    {
+        $chars = preg_split('//u', $string, -1, PREG_SPLIT_NO_EMPTY);
+        if ($chars === false) {
+            return $length === null ? substr($string, $start) : substr($string, $start, $length);
+        }
+
+        $slice = $length === null
+            ? array_slice($chars, $start)
+            : array_slice($chars, $start, $length);
+
+        return implode('', $slice);
+    }
+}
+
 // ---- Автозагрузчик классов ----
 
 spl_autoload_register(function (string $class): void {

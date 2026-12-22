@@ -102,22 +102,55 @@ function adminBackUrl(string $fallback = 'dashboard.php'): string
 }
 
 /**
- * HTML кнопки «Назад» с учётом фактического источника перехода.
+ * Единая навигационная панель админки.
  *
- * Если пользователь пришёл из другой страницы админки того же хоста —
- * возвращаем ссылку на HTTP_REFERER. Иначе — на fallback.
+ * Рендерит верхнюю панель: логотип, разделы (вкладки), пользователь
+ * и быстрые действия (открыть сайт, выйти). Активный раздел
+ * подсвечивается. Используется на всех страницах панели.
  *
- * @param string $fallback Куда вести, если реферер внешний или отсутствует
- * @param string $labelFallback Текст при отсутствии внутреннего реферера
+ * @param string $active Ключ активного раздела ('dashboard', 'settings',
+ *                       'update', 'password' или '' — если раздел вне навигации)
  */
-function adminBack(string $fallback = 'dashboard.php', string $labelFallback = '← Панель управления'): string
+function adminNav(string $active = ''): string
 {
-    $href = adminBackUrl($fallback);
-    $label = ($href === $fallback) ? $labelFallback : '← Назад';
+    $username = Auth::currentUser();
 
-    return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="admin-back">'
-        . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
-        . '</a>';
+    $links = [
+        'dashboard' => ['Страницы', 'dashboard.php'],
+        'settings'  => ['Настройки', 'settings.php'],
+        'update'    => ['Обновление', 'update.php'],
+        'password'  => ['Пароль', 'password.php'],
+    ];
+
+    $out = '<header class="admin-topbar">'
+        . '<a href="dashboard.php" class="admin-topbar-brand" title="Панель управления emizh">'
+        . '<span class="admin-topbar-logo">emizh</span>'
+        . '<span class="admin-topbar-caption">панель управления</span>'
+        . '</a>'
+        . '<nav class="admin-nav" aria-label="Разделы админки">';
+
+    foreach ($links as $key => [$label, $href]) {
+        $out .= '<a href="' . $href . '" class="admin-nav-link'
+            . ($active === $key ? ' is-active' : '') . '">'
+            . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+    }
+
+    $out .= '</nav><div class="admin-topbar-user">';
+
+    if ($username !== null) {
+        $out .= '<span class="admin-topbar-username" title="Вы вошли как '
+            . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '">'
+            . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '</span>';
+    }
+
+    $out .= '<a href="../" target="_blank" rel="noopener" class="admin-topbar-link">На сайт</a>'
+        . '<form method="post" action="logout.php" class="admin-topbar-logout">'
+        . csrfField()
+        . '<button type="submit" class="admin-topbar-logout-btn">Выйти</button>'
+        . '</form>'
+        . '</div></header>';
+
+    return $out;
 }
 
 /**

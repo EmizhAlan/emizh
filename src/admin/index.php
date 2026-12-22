@@ -11,7 +11,11 @@ use Emizh\Classes\Csrf;
 $ownerExists = Auth::ownerExists();
 $ownerBroken = $ownerExists && Auth::read() === null;
 
-$loggedIn = Auth::isLoggedIn();
+// Залогиненный владелец сразу попадает в панель управления
+if (Auth::isLoggedIn()) {
+    adminRedirect('dashboard.php');
+}
+
 $username = Auth::currentUser();
 
 // Проверяем, есть ли активная блокировка входа
@@ -34,7 +38,7 @@ if (!empty($_SESSION['_rate_hint']['until'])) {
     <link rel="stylesheet" href="../assets/app.css">
     <link rel="stylesheet" href="../assets/admin.css">
 </head>
-<body class="admin-body">
+<body class="admin-body admin-body-center">
 
 <div class="admin-container">
 
@@ -88,7 +92,7 @@ if (!empty($_SESSION['_rate_hint']['until'])) {
             </form>
         </div>
 
-    <?php elseif (!$loggedIn): ?>
+    <?php else: ?>
 
         <div class="admin-card">
             <h1 class="admin-title">Вход в админку</h1>
@@ -134,23 +138,6 @@ if (!empty($_SESSION['_rate_hint']['until'])) {
                 </label>
 
                 <button type="submit" class="admin-btn"<?= $rateWait > 0 ? ' disabled' : '' ?>>Войти</button>
-            </form>
-        </div>
-
-    <?php else: ?>
-
-        <div class="admin-card">
-            <h1 class="admin-title">Вы вошли</h1>
-            <p class="admin-subtitle">
-                Логин: <strong><?= htmlspecialchars((string)$username, ENT_QUOTES, 'UTF-8') ?></strong>
-            </p>
-
-            <p>Редактирование страниц будет добавлено в следующей версии.</p>
-
-            <form method="post" action="logout.php" class="admin-form-inline">
-                <?= csrfField() ?>
-                <a href="../" class="admin-btn admin-btn-secondary">На сайт</a>
-                <a href="dashboard.php" class="admin-btn">Открыть панель</a>
             </form>
         </div>
 

@@ -47,4 +47,4 @@ $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 RateLimit::clear('login:' . $ip . ':' . mb_strtolower($username));
 
 $_SESSION['flash_success'] = 'Владелец создан. Добро пожаловать!';
-adminRedirect('./');
+adminRedirect('dashboard.php');

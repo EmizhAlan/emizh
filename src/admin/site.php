@@ -45,9 +45,7 @@ if (isPost()) {
 </head>
 <body class="admin-body">
 <div class="admin-container">
-    <div class="admin-topbar">
-        <div class="admin-topbar-title"><?= adminBack('dashboard.php') ?></div>
-    </div>
+    <?= adminNav() ?>
 
     <?= adminFlash() ?>
 

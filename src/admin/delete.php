@@ -62,7 +62,7 @@ if (isPost()) {
 // ---- GET: показываем страницу подтверждения ----
 $isHome = ($slug === $site->homePage());
 
-// URL возврата (для кнопки «Отмена») — используем ту же логику, что и adminBack()
+// URL возврата (для кнопки «Отмена») — с учётом фактического источника перехода
 $backUrl = adminBackUrl('dashboard.php');
 
 ?><!DOCTYPE html>
@@ -78,11 +78,7 @@ $backUrl = adminBackUrl('dashboard.php');
 
 <div class="admin-container">
 
-    <div class="admin-topbar">
-        <div class="admin-topbar-title">
-            <?= adminBack('dashboard.php') ?>
-        </div>
-    </div>
+    <?= adminNav() ?>
 
     <div class="admin-card">
         <h1 class="admin-title">Удалить страницу?</h1>

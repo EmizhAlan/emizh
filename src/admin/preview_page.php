@@ -90,6 +90,12 @@ $initialStatus = $updated > 0
     <?php elseif ($site->logo() !== ''): ?>
         <link rel="icon" href="../media.php?file=<?= urlencode(basename($site->logo())) ?>">
     <?php endif; ?>
+    <?php $googleFontUrl = $site->googleFontStylesheet(); ?>
+    <?php if ($googleFontUrl !== null): ?>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="<?= previewE($googleFontUrl) ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="../assets/app.css">
     <script src="../assets/theme.js"></script>
 </head>

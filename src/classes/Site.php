@@ -21,7 +21,7 @@ final class Site
         'dark'  => 'Тёмная',
     ];
 
-    /** Пресеты шрифтов: ключ => подпись для интерфейса. */
+    /** Системные пресеты шрифтов: ключ => подпись для интерфейса. */
     private const FONTS = [
         'system-ui' => 'Системный',
         'sans'      => 'Гротеск (Arial)',
@@ -29,12 +29,32 @@ final class Site
         'mono'      => 'Моноширинный',
     ];
 
+    /**
+     * Пресеты шрифтов Google Fonts: ключ => подпись и параметр family
+     * для css2-запроса. Подключаются только когда выбран один из них.
+     */
+    private const GOOGLE_FONTS = [
+        'inter'         => ['label' => 'Inter', 'family' => 'Inter:wght@400;600;700'],
+        'roboto'        => ['label' => 'Roboto', 'family' => 'Roboto:wght@400;500;700'],
+        'montserrat'    => ['label' => 'Montserrat', 'family' => 'Montserrat:wght@400;600;700'],
+        'lora'          => ['label' => 'Lora', 'family' => 'Lora:wght@400;600'],
+        'jetbrains-mono' => ['label' => 'JetBrains Mono', 'family' => 'JetBrains+Mono:wght@400;600'],
+    ];
+
+    /** Базовый адрес таблиц стилей Google Fonts. */
+    private const GOOGLE_FONTS_BASE = 'https://fonts.googleapis.com/css2';
+
     /** CSS-стеки шрифтов для каждого пресета. */
     private const FONT_STACKS = [
         'system-ui' => 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         'sans'      => 'Helvetica, Arial, "Segoe UI", Roboto, sans-serif',
         'serif'     => 'Georgia, "Times New Roman", "PT Serif", serif',
         'mono'      => '"SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace',
+        'inter'         => '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        'roboto'        => '"Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+        'montserrat'    => '"Montserrat", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+        'lora'          => '"Lora", Georgia, "Times New Roman", "PT Serif", serif',
+        'jetbrains-mono' => '"JetBrains Mono", "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace',
     ];
 
     /** Акцентный цвет по умолчанию. */
@@ -192,12 +212,81 @@ final class Site
     }
 
     /**
-     * Пресеты шрифтов: ключ => подпись.
+     * Системные пресеты шрифтов: ключ => подпись.
+     * @return array<string, string>
+     */
+    public static function systemFonts(): array
+    {
+        return self::FONTS;
+    }
+
+    /**
+     * Пресеты шрифтов Google Fonts: ключ => подпись.
+     * @return array<string, string>
+     */
+    public static function googleFonts(): array
+    {
+        return array_map(
+            static fn(array $preset): string => $preset['label'],
+            self::GOOGLE_FONTS
+        );
+    }
+
+    /**
+     * Все пресеты шрифтов (системные + Google Fonts): ключ => подпись.
      * @return array<string, string>
      */
     public static function fonts(): array
     {
-        return self::FONTS;
+        return self::FONTS + self::googleFonts();
+    }
+
+    /**
+     * Является ли шрифт пресетом Google Fonts.
+     */
+    public static function isGoogleFont(string $font): bool
+    {
+        return array_key_exists($font, self::GOOGLE_FONTS);
+    }
+
+    /**
+     * Ссылка на стили Google Fonts для пресета или null, если это
+     * не Google-шрифт. Формируется только из белого списка констант.
+     */
+    public static function googleFontUrl(string $font): ?string
+    {
+        if (!self::isGoogleFont($font)) {
+            return null;
+        }
+
+        return self::GOOGLE_FONTS_BASE
+            . '?family=' . self::GOOGLE_FONTS[$font]['family']
+            . '&display=swap';
+    }
+
+    /**
+     * Ссылка на стили Google Fonts для текущего шрифта сайта
+     * или null, если шрифт не подключается из Google.
+     */
+    public function googleFontStylesheet(): ?string
+    {
+        return self::googleFontUrl($this->font);
+    }
+
+    /**
+     * Человекочитаемое имя текущего шрифта (для предпросмотра в настройках).
+     */
+    public function fontLabel(): string
+    {
+        if (isset(self::FONTS[$this->font])) {
+            return self::FONTS[$this->font];
+        }
+
+        if (isset(self::GOOGLE_FONTS[$this->font])) {
+            return self::GOOGLE_FONTS[$this->font]['label'];
+        }
+
+        return $this->font;
     }
 
     /**
@@ -405,12 +494,13 @@ final class Site
     }
 
     /**
-     * Нормализует шрифт: пресет или произвольное непустое значение.
+     * Нормализует шрифт: пресет (системный или Google Fonts)
+     * или произвольное непустое значение.
      */
     private static function normalizeFont(string $font): string
     {
         $font = trim($font);
-        if (array_key_exists($font, self::FONTS)) {
+        if (array_key_exists($font, self::FONTS) || array_key_exists($font, self::GOOGLE_FONTS)) {
             return $font;
         }
         return $font !== '' ? $font : 'system-ui';

@@ -100,9 +100,10 @@ if (isPost()) {
     adminRedirect('settings.php');
 }
 
-$themes  = Site::themes();
-$fonts   = Site::fonts();
-$presets = Site::colorPresets();
+$themes      = Site::themes();
+$systemFonts = Site::systemFonts();
+$googleFonts = Site::googleFonts();
+$presets     = Site::colorPresets();
 
 // Изображения из data/uploads для выбора готового логотипа
 $uploadImages = [];
@@ -129,14 +130,18 @@ $currentLogoName = basename($site->logo());
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Настройки сайта — emizh</title>
+    <?php $settingsGoogleFontUrl = $site->googleFontStylesheet(); ?>
+    <?php if ($settingsGoogleFontUrl !== null): ?>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="<?= htmlspecialchars($settingsGoogleFontUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="../assets/app.css">
     <link rel="stylesheet" href="../assets/admin.css">
 </head>
 <body class="admin-body">
 <div class="admin-container admin-container-wide">
-    <div class="admin-topbar">
-        <div class="admin-topbar-title"><?= adminBack('dashboard.php') ?></div>
-    </div>
+    <?= adminNav('settings') ?>
 
     <?= adminFlash() ?>
 
@@ -221,15 +226,36 @@ $currentLogoName = basename($site->logo());
                         <label class="admin-label">
                             <span>Шрифт</span>
                             <select name="font" id="settings-font">
-                                <?php foreach ($fonts as $key => $label): ?>
-                                    <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-stack="<?= htmlspecialchars(Site::fontStackFor($key), ENT_QUOTES, 'UTF-8') ?>"
-                                            <?= $site->font() === $key ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
-                                    </option>
-                                <?php endforeach; ?>
+                                <optgroup label="Системные">
+                                    <?php foreach ($systemFonts as $key => $label): ?>
+                                        <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
+                                                data-stack="<?= htmlspecialchars(Site::fontStackFor($key), ENT_QUOTES, 'UTF-8') ?>"
+                                                <?= $site->font() === $key ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                                <optgroup label="Google Fonts">
+                                    <?php foreach ($googleFonts as $key => $label): ?>
+                                        <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
+                                                data-stack="<?= htmlspecialchars(Site::fontStackFor($key), ENT_QUOTES, 'UTF-8') ?>"
+                                                data-google="<?= htmlspecialchars((string) Site::googleFontUrl($key), ENT_QUOTES, 'UTF-8') ?>"
+                                                <?= $site->font() === $key ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </optgroup>
                             </select>
                         </label>
+                        <p class="admin-settings-hint">
+                            Шрифты Google Fonts подключаются с fonts.googleapis.com и загружаются только на страницах сайта.
+                        </p>
+
+                        <div class="admin-settings-font-preview">
+                            <span class="admin-settings-font-preview-label">Предпросмотр шрифта</span>
+                            <div class="admin-settings-font-sample" id="font-preview">Съешь ещё этих мягких французских булок, да выпей чаю · 0123456789</div>
+                            <div class="admin-settings-font-name" id="font-preview-name"><?= htmlspecialchars($site->fontLabel(), ENT_QUOTES, 'UTF-8') ?></div>
+                        </div>
                     </div>
                 </div>
 
